@@ -1,0 +1,23 @@
+# Local device data and manufacturer firmware
+*.bin
+*.partial
+*.dump
+.xsptune/
+
+# Local configuration and signing material
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local development and build output
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+.DS_Store
+.ruff_cache/

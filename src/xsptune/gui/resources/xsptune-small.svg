@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- XSPtune icon for 16-48 px: same composition with less detail (no loop, no shadows, bigger gear
+       with six teeth, stronger tile edge). -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCFCFD"/>
+      <stop offset="1" stop-color="#E1E3E8"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
+  <path d="M 286 924 V 390 A 120 120 0 0 1 406 270 H 618 A 120 120 0 0 1 738 390 V 924 Z" fill="#1E1E22"/>
+  <path d="M 402 270.1 A 120 120 0 0 0 286 390 V 924 H 402 Z" fill="#F26A10"/>
+  <path fill="#CDCED4" fill-rule="evenodd" d="M 529.4 447.1 L 531.8 404.6 L 608.2 404.6 L 610.6 447.1 L 647.5 468.3 L 685.5 449.3 L 723.6 515.4 L 688.1 538.7 L 688.1 581.3 L 723.6 604.6 L 685.5 670.7 L 647.5 651.7 L 610.6 672.9 L 608.2 715.4 L 531.8 715.4 L 529.4 672.9 L 492.5 651.7 L 454.5 670.7 L 416.4 604.6 L 451.9 581.3 L 451.9 538.7 L 416.4 515.4 L 454.5 449.3 L 492.5 468.3 Z M 620.0 560 A 50 50 0 1 0 520.0 560 A 50 50 0 1 0 620.0 560 Z"/>
+  <rect x="104" y="104" width="816" height="816" rx="181" fill="none" stroke="#000000" stroke-opacity="0.16" stroke-width="8"/>
+</svg>

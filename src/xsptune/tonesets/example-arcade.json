@@ -1,0 +1,27 @@
+{
+ "format": 1,
+ "name": "Arcade",
+ "author": "XSPtune example",
+ "voices": {
+  "square": {"partials": [[1, 1.0, 0], [3, 0.33, 0], [5, 0.2, 0], [7, 0.14, 0]], "attack": 0.003, "release": 0.02},
+  "chime": {"partials": [[1, 1.0, 0.5], [2, 0.3, 0.2], [3.01, 0.12, 0.08]], "attack": 0.002, "release": 0.06,
+            "vibrato": [6, 0.004]}
+ },
+ "tones": {
+  "power_on":  {"voice": "square", "notes": [[0, "C5", 0.8, 0.09], [0.1, "E5", 0.8, 0.09], [0.2, "G5", 0.8, 0.09],
+                                              {"at": 0.3, "note": "C6", "gain": 1.0, "length": 0.45, "to": "G6"}]},
+  "power_off": {"voice": "square", "notes": [{"at": 0, "note": "G5", "gain": 1.0, "length": 0.6, "to": "C4"}]},
+  "bt":        {"voice": "chime",  "notes": [[0, "E6", 1.0, 0.6]]},
+  "bt_conn":   {"voice": "square", "notes": [[0, "G5", 0.9, 0.08], [0.1, "D6", 1.0, 0.16]]},
+  "bt_dconn":  {"voice": "square", "notes": [[0, "D6", 1.0, 0.08], [0.1, "G5", 0.9, 0.16]]},
+  "paired":    {"voice": "chime",  "notes": [[0, "C6", 0.9, 0.5], [0.09, "E6", 0.9, 0.5], [0.18, "G6", 1.0, 0.7]]},
+  "tws_conn":  {"voice": "chime",  "notes": [[0, "G5", 0.8, 0.8], [0.14, "D6", 1.0, 1.0]]},
+  "tws_dconn": {"voice": "chime",  "notes": [[0, "D6", 1.0, 0.8], [0.16, "G5", 0.8, 1.0]]},
+  "tws_pair":  {"voice": "square", "notes": [[0, "A5", 0.8, 0.06], [0.08, "E6", 0.8, 0.06],
+                                              [0.7, "A5", 0.8, 0.06], [0.78, "E6", 0.8, 0.06],
+                                              [1.4, "A5", 0.8, 0.06], [1.48, "E6", 0.8, 0.06]]},
+  "low_power": {"voice": "square", "notes": [{"at": 0, "note": "A5", "gain": 1.0, "length": 0.5, "to": "A4"},
+                                              {"at": 0.6, "note": "A5", "gain": 1.0, "length": 0.5, "to": "A4"}]},
+  "du":        {"voice": "square", "notes": [[0, "E6", 1.0, 0.05]]}
+ }
+}

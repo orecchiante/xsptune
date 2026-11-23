@@ -1,0 +1,52 @@
+# Changelog
+
+## Unreleased
+
+* **Security: administrator rights only for a USB helper.** XSPtune no longer runs the CLI (or a temporary
+  copy of it) as root, with `PYTHONPATH` or a root-owned log. A small helper, installed once into a root-owned
+  folder and verified by SHA-256 on every start, runs with the system's Python and its own libusb copy and
+  only reads and writes flash sectors for XSPtune; files and logs stay with the user. `sudo xsptune …` is
+  refused. macOS needs Apple's Command Line Tools for the helper's Python.
+* **Cancelling** is possible only until the helper connects; afterwards the GUI shows the operation until its
+  real result. Interrupted writes are reported as such and logged in the device history.
+* **Write integrity**: one fixed copy of current/pending/original per run, a write map derived from the
+  validated factory reference, a stricter identity check (boot area and application directory), every planned
+  sector checked before the first erase, progress committed sector by sector, and a lock against concurrent
+  operations. Image parsing checks sizes, overlaps and bounds.
+* **Backups** are accepted as `current.bin`/`original.bin` only after two identical full reads, a valid layout
+  and valid checksums; others are kept as `-rejected`. Workspace files are created private (600/700) and
+  replaced atomically; links are refused. The loader download is size- and host-checked.
+* **Sets**: imports refuse links and oversized files; `sets convert` runs FFmpeg on local files only, with a
+  time limit and a bounded decoded length.
+* Python 3.11 or newer (3.10 reached end of life in October 2026); build requires setuptools ≥ 84.2.1.
+
+* **Sound sets**: replace the prompt tones with XSPtune's own sets (Soft, Classic, Crystal, Minimal),
+  synthesised for the speaker and calibrated so every tone sounds equally loud through it (loudness measured
+  through a model of the driver, not by peak). A tone's sound is recognised from its audio, so levels,
+  discarding and restoring keep working. `xsptune sounds`.
+* **Your own sets**: `xsptune sets design` (from a JSON recipe) and `sets convert` (from audio files) make
+  sets in `~/Documents/XSPtune/Sets` with a preview; the app offers new sets there for import, takes sets
+  dropped onto Tones, and validates every set byte by byte before using it. **Create with AI…** copies
+  instructions for an AI agent; `xsptune sets guide` prints the guide. Sets keep their author, credits and
+  README. Needs `lame` and `ffmpeg` only to make sets.
+* GUI: prepared changes can be discarded one by one; the first run starts with the backup; the system accent
+  colour, segmented equalizer tabs, Hz/kHz labels, equalizer that fits a ten-band speaker, visible name
+  validation, clearer write result, keyboard shortcuts (⌘1–⌘4, ⌘↩) and a new icon.
+* Tones can no longer clip `global_gain` below zero on very quiet frames (they are floored instead).
+
+* **Graphical interface** (`pip install '.[gui]'`, `xsptune gui`): home with speaker status and backups,
+  tones with preview, equalizer with response curve, Bluetooth name, review-before-write dialog, progress
+  for backup and apply, language menu (right-to-left for Arabic). Privileged steps run as a separate CLI process.
+* `edits` module: offline edits shared by CLI and GUI.
+* **Renamed to XSPtune** (command `xsptune`, package `xsptune`, variables `XSPTUNE_*`). The
+  project focuses on the Xiaomi Sound Pocket; other JL701N/BR28 devices are documented as untested.
+* Guided CLI: `xsptune` alone shows the next step; `backup`/`apply` switch modes and ask for confirmation.
+* `xsptune doctor`. Ten languages (en, zh, hi, es, ar, fr, bn, pt, ru, id); `xsptune language` saves the
+  choice, `--lang` overrides it for one command.
+* `operations` module shared by all front-ends; resumable writes (`in_progress` sector).
+* Test-suite with a fault-injecting fake loader.
+
+## 0.1.0 — 2026-11-23
+
+First release. Full backup through the BR28 loader; prompt-tone attenuation, Bluetooth name and EQ editing
+with offline planning; verified sector writes; restore to the original. Reference device: Xiaomi Sound Pocket.

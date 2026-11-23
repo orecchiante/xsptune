@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xsptune"
+version = "0.1.0"
+description = "Backup, inspect and tune the Xiaomi Sound Pocket (MDZ-37-DB), a JieLi JL701N (BR28) Bluetooth speaker"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["pyserial>=3.5"]
+keywords = ["jieli", "jl701n", "br28", "bluetooth-speaker", "firmware", "xiaomi"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: Microsoft :: Windows",
+  "Topic :: Multimedia :: Sound/Audio",
+]
+
+[project.optional-dependencies]
+gui = ["PySide6-Essentials>=6.5"]
+
+[project.scripts]
+xsptune = "xsptune.cli:main"
+
+[project.gui-scripts]
+xsptune-gui = "xsptune.gui.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+xsptune = ["locales/*.json", "gui/resources/*", "tonesets/*/*.mp3", "tonesets/*.md", "tonesets/*.json"]
