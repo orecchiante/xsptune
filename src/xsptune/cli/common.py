@@ -1,6 +1,7 @@
 """Helpers shared by all commands: output, the connection to the speaker, mode switching and error messages."""
 from __future__ import annotations
 
+import sys
 import time
 
 from .. import loaderblob
@@ -11,7 +12,14 @@ DEVICE_PROFILE = {"flash_id": 0x856014, "sdk_prefix": "JL701N"}
 
 
 def out(msg: str = "") -> None:
-    print(msg, flush=True)
+    # While the USB helper runs, sudo (use_pty) keeps the terminal in raw mode, where "\n" does not
+    # return to the first column: end lines with "\r\n" on a terminal (identical in normal mode).
+    stream = sys.stdout
+    if stream.isatty():
+        stream.write(msg.replace("\n", "\r\n") + "\r\n")
+        stream.flush()
+    else:
+        print(msg, flush=True)
 
 
 def not_found() -> str:

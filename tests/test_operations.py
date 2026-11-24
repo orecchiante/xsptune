@@ -401,6 +401,27 @@ class Loaderblob(unittest.TestCase):
                     loaderblob.get(__import__("pathlib").Path(tmp))
             self.assertFalse(os.path.exists(os.path.join(tmp, "br28loader.bin")))
 
+    def test_foreign_cache_is_replaced(self):
+        """A cached loader that is not this user's own file (left by an older version run as root, or a
+        link) is never read: it is removed and the verified loader fetched again."""
+        import hashlib
+        from pathlib import Path
+        from unittest import mock
+        from xsptune import loaderblob
+        blob = b"B" * loaderblob.LOADER_SIZE
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as other:
+            target = Path(other) / "elsewhere.bin"
+            target.write_bytes(b"not the loader")
+            cache = Path(tmp) / "br28loader.bin"
+            cache.symlink_to(target)
+            with mock.patch.object(loaderblob, "SHA256", hashlib.sha256(blob).hexdigest()), \
+                    mock.patch.object(loaderblob, "_download", lambda: blob):
+                self.assertEqual(loaderblob.get(Path(tmp)), blob)
+            self.assertFalse(cache.is_symlink())
+            self.assertEqual(cache.read_bytes(), blob)
+            self.assertEqual(cache.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(target.read_bytes(), b"not the loader")
+
 
 if __name__ == "__main__":
     unittest.main()

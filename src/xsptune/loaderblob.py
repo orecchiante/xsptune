@@ -50,7 +50,13 @@ def get(cache_dir: Path, explicit: str | None = None) -> bytes:
         private_dir(cache_dir)
         path = cache_dir / "br28loader.bin"
         if path.exists() or path.is_symlink():
-            _private_file(path)
+            try:
+                _private_file(path)
+            except (RuntimeError, OSError):
+                # Left by an older version that ran as root, or a link: never read it. The folder is
+                # private and ours, so the entry can be removed and the loader fetched again.
+                path.unlink(missing_ok=True)
+        if path.exists():
             data = _read(path)
         else:
             data = _download()
