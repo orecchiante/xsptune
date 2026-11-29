@@ -31,6 +31,7 @@ class RequirementsDialog(QDialog):
         self.grid.setColumnStretch(1, 1)
         scroll = QScrollArea(widgetResizable=True, frameShape=QFrame.NoFrame)
         scroll.setWidget(self.body)
+        scroll.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }")
         buttons = QDialogButtonBox(QDialogButtonBox.Close)
         self.again = buttons.addButton(_("Check again"), QDialogButtonBox.ActionRole)
         self.again.clicked.connect(lambda: self.refresh(recheck=True))

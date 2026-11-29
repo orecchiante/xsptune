@@ -51,6 +51,28 @@ QFrame#pendingBar { border: none; border-top: 1px solid %(border)s; background: 
 """
 
 
+# macOS: AppKit draws apps whose Python was built with an older SDK (e.g. uv's Python) in its compatibility
+# look (grey windows, white bordered buttons). These rules give every build the current macOS look.
+MAC_STYLE = """
+QMainWindow, QDialog { background: %(window)s; }
+QPushButton { background: %(button)s; border: none; border-radius: 6px; margin: 5px 6px; padding: 3px 14px;
+              min-height: 16px; }
+QPushButton:pressed { background: %(button_pressed)s; }
+QPushButton:disabled { background: %(button_disabled)s; color: %(button_disabled_text)s; }
+QPushButton:default { background: %(accent)s; color: #ffffff; }
+QPushButton:default:pressed { background: %(accent_pressed)s; }
+QComboBox { background: %(button)s; border: none; border-radius: 6px; margin: 4px 3px; padding: 3px 24px 3px 10px;
+            min-height: 18px; combobox-popup: 1; }
+QComboBox:disabled { background: %(button_disabled)s; color: %(button_disabled_text)s; }
+QComboBox::drop-down { border: none; width: 22px; subcontrol-origin: padding; subcontrol-position: right center; }
+QComboBox::down-arrow { image: url("%(chevrons)s"); width: 9px; height: 14px; }
+QMenu { background: %(menu)s; }
+"""
+MAC_WINDOW = {False: (255, 255, 255), True: (30, 30, 30)}             # current macOS look, light / dark
+# (fill, pressed, disabled fill, disabled text), measured from the native look
+MAC_BUTTON = {False: ("#ebebeb", "#d6d6d6", "#f5f5f5", "#b8b8b8"), True: ("#393939", "#4a4a4a", "#313131", "#646464")}
+
+
 def _rgb(c):
     return (c.red(), c.green(), c.blue())
 
@@ -69,6 +91,8 @@ def style_sheet(app) -> str:
     pal = app.palette()
     text, window, base = _rgb(pal.windowText().color()), _rgb(pal.window().color()), _rgb(pal.base().color())
     dark = sum(window) < 3 * 128
+    if sys.platform == "darwin":
+        window = MAC_WINDOW[dark]
     if dark:
         page, card = _mix(window, window, 0), _mix(window, (255, 255, 255), 0.05)
         border = _mix(window, (255, 255, 255), 0.14)
@@ -82,7 +106,16 @@ def style_sheet(app) -> str:
     bar = _mix(window, (255, 255, 255), 0.07) if dark else card
     inactive = _mix(window, (255, 255, 255), 0.16) if dark else _mix(window, (0, 0, 0), 0.12)
     acc = _rgb(accent(pal))
-    return STYLE % {"muted": muted, "page": page, "card": card, "border": border, "input": inp, "disabled": disabled,
+    extra = ""
+    if sys.platform == "darwin":
+        button, pressed, off, off_text = MAC_BUTTON[dark]
+        from importlib import resources
+        chevrons = resources.files("xsptune.gui").joinpath("resources", f"chevrons-{'dark' if dark else 'light'}.svg")
+        extra = MAC_STYLE % {"window": _mix(window, window, 0), "button": button, "button_pressed": pressed,
+                             "chevrons": str(chevrons).replace('"', ""), "menu": "#282828" if dark else "#ffffff",
+                             "button_disabled": off, "button_disabled_text": off_text, "accent": accent(pal).name(),
+                             "accent_pressed": _mix(acc, (0, 0, 0), 0.18)}
+    return extra + STYLE % {"muted": muted, "page": page, "card": card, "border": border, "input": inp, "disabled": disabled,
                     "bar": bar, "inactive": inactive, "accent": accent(pal).name(),
                     "accent_pressed": _mix(acc, (0, 0, 0), 0.18), "warning": status_color("warning", dark), "danger": status_color("danger", dark)}
 
@@ -249,7 +282,7 @@ class MainWindow(QMainWindow):
 
         m = self.menuBar().addMenu(_("&Help"))
         a = m.addAction(_("Requirements…"))
-        a.triggered.connect(self.show_requirements)
+        a.triggered.connect(lambda: self.show_requirements())   # triggered(bool) must not reach reqs
         a = m.addAction(_("About XSPtune"))
         a.triggered.connect(self.about)
 

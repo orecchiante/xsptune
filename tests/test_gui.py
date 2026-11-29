@@ -161,9 +161,31 @@ class Gui(unittest.TestCase):
                 card = sheet.split('QFrame[card="true"] { background: ')[1][:7]
                 page = sheet.split("QWidget#pageBody { background: ")[1][:7]
                 self.assertNotEqual(card, page)                 # cards always stand out from the page
-            self.assertIn("#1f1f1f", sheet)
+            # on macOS the window colour is the current native look's, not the palette's (see MAC_WINDOW)
+            self.assertIn("#1e1e1e" if sys.platform == "darwin" else "#1f1f1f", sheet)
         finally:
             self.app.setPalette(old)
+
+    def test_macos_compatibility_palette_looks_current(self):
+        """uv's Python (older SDK) gets AppKit's compatibility palette; the app must look the same."""
+        from unittest import mock
+
+        from PySide6.QtGui import QColor, QPalette
+        old = QPalette(self.app.palette())
+        sheets = []
+        try:
+            with mock.patch.object(self.mod.sys, "platform", "darwin"):
+                for window, button in (("#ffffff", "#ffffff"), ("#ececec", "#ececec")):
+                    pal = QPalette(old)
+                    for role, c in ((QPalette.Window, window), (QPalette.Button, button),
+                                    (QPalette.Base, "#ffffff"), (QPalette.WindowText, "#000000")):
+                        pal.setColor(role, QColor(c))
+                    self.app.setPalette(pal)
+                    sheets.append(self.mod.style_sheet(self.app))
+        finally:
+            self.app.setPalette(old)
+        self.assertEqual(sheets[0], sheets[1])
+        self.assertIn("QPushButton { background: #ebebeb", sheets[0])
 
     def test_band_labels_are_short(self):
         from xsptune.gui.pages import band_hz
@@ -214,6 +236,28 @@ class RequirementsWindow(unittest.TestCase):
         dlg.refresh()                                            # e.g. after a light/dark switch
         self.assertEqual(dlg.grid.rowCount() >= 3, True)
         dlg.deleteLater()
+
+    def test_help_menu_opens_it(self):
+        """Through the real menu action: QAction.triggered passes a bool that must not reach the dialog."""
+        from unittest import mock
+
+        from xsptune import requirements
+        from xsptune.gui import app as gui_app
+        from xsptune.gui.requirements import RequirementsDialog
+        QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict(os.environ, {"XSPTUNE_HOME": tmp, "XSPTUNE_LANG": "en"}):
+            i18n.reload()
+            w = gui_app.MainWindow(poll=False)
+            opened = []
+            with mock.patch.object(RequirementsDialog, "exec", lambda self: opened.append(list(self.reqs))), \
+                    mock.patch.object(requirements, "check", lambda: [requirements.Requirement("k", "l", True, True)]):
+                action = next(a for m in w.menuBar().actions() for a in m.menu().actions()
+                              if a.text() == "Requirements…")
+                action.trigger()
+            self.assertEqual(len(opened), 1)
+            self.assertEqual(opened[0][0].key, "k")
+            w.close()
 
 
 class Runner(unittest.TestCase):
