@@ -198,6 +198,24 @@ class Gui(unittest.TestCase):
 
 @unittest.skipIf(QApplication is None, "PySide6 not installed")
 @unittest.skipIf(sys.platform == "win32", "the USB helper is used on macOS and Linux only")
+class RequirementsWindow(unittest.TestCase):
+    def test_rows_and_buttons(self):
+        from PySide6.QtWidgets import QPushButton
+        from xsptune.gui.requirements import RequirementsDialog
+        from xsptune.requirements import Requirement
+        QApplication.instance() or QApplication([])
+        reqs = [Requirement("libusb", "libusb", False, True, "d", "brew install libusb", "https://libusb.info"),
+                Requirement("clt", "tools", True, True, "d", "xcode-select --install", "https://x"),
+                Requirement("winusb", "driver", None, True, "d", None, "https://zadig.akeo.ie")]
+        dlg = RequirementsDialog(None, reqs)
+        labels = [b.text() for b in dlg.body.findChildren(QPushButton)]
+        self.assertEqual(labels.count("Install…"), 1)            # only for what is missing
+        self.assertEqual(labels.count("Official page"), 3)
+        dlg.refresh()                                            # e.g. after a light/dark switch
+        self.assertEqual(dlg.grid.rowCount() >= 3, True)
+        dlg.deleteLater()
+
+
 class Runner(unittest.TestCase):
     """DeviceRun: the operation runs in the GUI process; only the (fake) helper is "privileged"."""
 

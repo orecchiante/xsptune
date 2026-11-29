@@ -248,6 +248,8 @@ class MainWindow(QMainWindow):
             m.addAction(a)
 
         m = self.menuBar().addMenu(_("&Help"))
+        a = m.addAction(_("Requirements…"))
+        a.triggered.connect(self.show_requirements)
         a = m.addAction(_("About XSPtune"))
         a.triggered.connect(self.about)
 
@@ -551,6 +553,17 @@ class MainWindow(QMainWindow):
                 "It writes to the speaker's memory: you use it at your own risk."),
             c=_("Your backups contain your Bluetooth pairings: keep them private.")))
 
+    def show_requirements(self, reqs=None) -> None:
+        from .requirements import RequirementsDialog
+        RequirementsDialog(self, reqs).exec()
+
+    def check_requirements(self) -> None:
+        """At start-up: open the Requirements window once if something required is missing."""
+        from .. import requirements
+        reqs = requirements.check()
+        if requirements.missing_required(reqs):
+            self.show_requirements(reqs)
+
     def closeEvent(self, event) -> None:
         if self.busy and self.stack.currentWidget() is self.operation:
             event.ignore()
@@ -578,6 +591,7 @@ def main(argv=None) -> int:
     apply_direction(app)
     app.main_window = MainWindow()
     app.main_window.show()
+    QTimer.singleShot(300, app.main_window.check_requirements)
     return app.exec()
 
 

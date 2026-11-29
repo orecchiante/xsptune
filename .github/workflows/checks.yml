@@ -49,5 +49,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check translations
         run: python tools/i18n_extract.py --check
+      - name: Build the launchers
+        run: python tools/build_launchers.py --repo "$GITHUB_REPOSITORY" --out launchers
       - name: Audit Python dependencies
         run: python -m pip_audit --local --strict --progress-spinner off

@@ -32,37 +32,61 @@ name and EQ to the values of your first backup at any time. The command is `xspt
 
 See [docs/formats.md](docs/formats.md) for why, and what every byte means.
 
-## Requirements
+## Install
 
-* Python 3.11+ (tested with 3.11 and 3.15). Install from a clone with `pipx install .` or `pip install .`
-  (a PyPI release will follow).
+Download the launcher for your system from the [latest release](../../releases/latest):
+
+| System | File | Status |
+|---|---|---|
+| macOS (Apple Silicon or Intel) | `XSPtune-X.Y.Z-macOS.zip` → drag `XSPtune.app` to Applications | Tested (Apple Silicon) |
+| Linux | `XSPtune-X.Y.Z-Linux.tar.gz` → run `xsptune/xsptune-launcher.sh` | Untested |
+| Windows 10/11 | `XSPtune-X.Y.Z-Windows.zip` → run `XSPtune\XSPtune.cmd` | Experimental |
+
+The launcher is a few KB: **XSPtune bundles no Python, Qt or libusb.** The first time you open it, a terminal
+window explains what it will do and, after you press Enter, installs from official sources:
+[uv](https://docs.astral.sh/uv/) (Astral's Python installer, only if missing), then Python 3.13, Qt and XSPtune
+with `uv tool install` (about 200 MB, once, into your user folder; no administrator password). Later starts
+open XSPtune directly. Linux gets an applications-menu entry and Windows a Start-menu shortcut.
+
+The launchers are not signed (that needs a paid Apple/Microsoft account), so the system warns the first time:
+* macOS: open `XSPtune.app`, then System Settings → Privacy & Security → **Open Anyway**.
+* Windows: SmartScreen → **More info** → **Run anyway**.
+
+Uninstall with `uv tool uninstall xsptune` and delete the launcher. Your backups in `~/.xsptune` stay; delete
+that folder too if you no longer need them (it holds your Bluetooth pairings).
+
+### What XSPtune needs from your system
+
+These are installed separately too, so they stay up to date. **Help → Requirements…** checks them, opens a
+terminal with the official install command, or links to the official page; it also opens by itself at
+start-up when something required is missing.
+
 * A USB-C data cable.
 * For backing up and writing (maintenance mode): **libusb** and administrator rights for XSPtune's small
   USB helper (see [docs/platforms.md](docs/platforms.md#administrator-rights)). XSPtune itself never runs as root.
-  * macOS: `brew install libusb` and Apple's Command Line Tools (`xcode-select --install`), whose Python runs
-    the helper. The first backup installs the helper in `/Library/Application Support/XSPtune/usb-helper`;
-    you type your password in Terminal through `sudo`. Tested on Apple Silicon.
-  * Linux: `libusb-1.0-0`; install [the udev rule](docs/platforms.md) (no password needed) or let polkit/sudo
-    authorise the helper. Untested.
-  * Windows: bind WinUSB to `4c4a:3442` with Zadig. Experimental, untested.
+  * macOS: `brew install libusb` ([Homebrew](https://brew.sh)) and Apple's Command Line Tools
+    (`xcode-select --install`), whose Python runs the helper. The first backup installs the helper in
+    `/Library/Application Support/XSPtune/usb-helper`; you type your password in Terminal through `sudo`.
+  * Linux: `libusb-1.0-0` and polkit (`pkexec`), or [the udev rule](docs/platforms.md) (no password needed).
+  * Windows: `libusb-1.0.dll` and the WinUSB driver for `4c4a:3442` (Zadig).
+* Only to create your own sound sets: `ffmpeg` and `lame`.
+
+### From source
+
+Python 3.11+ (tested with 3.11, 3.13 and 3.15): `uv tool install '.[gui]'`, `pipx install '.[gui]'` or
+`pip install '.[gui]'` from a clone; `xsptune` is the command line and `xsptune-gui` the app.
 
 ## Graphical interface
 
-Prefer windows to commands? Install the optional GUI (Qt) and open it:
-
-```sh
-pip install '.[gui]'      # or: pipx install '.[gui]'
-xsptune gui               # or the xsptune-gui launcher
-```
-
-It has the same features with a few extras: an equalizer with a live frequency-response curve, a
+The launcher opens the app (from a source install: `xsptune gui` or `xsptune-gui`). It has the same features with a few extras: an equalizer with a live frequency-response curve, a
 ▶ button to hear each prompt tone with the sound and level you picked before writing it, a list of
 prepared changes you can discard one by one, and a review screen that lists exactly what will be
 written. Tones → Sets ▾ → **Create with AI…** writes instructions for an AI agent to make a sound set
 for you (see below). For the backup and write steps only its USB helper needs administrator rights: on macOS a
 Terminal window opens where you type your password, so XSPtune never sees it; on Linux polkit asks. You can
-cancel until the password is accepted; once the speaker is open, the backup or write runs to its end. The app,
-your files and its log stay with your normal user.
+cancel until the password is accepted; once the speaker is open, the backup or write runs to its end, XSPtune
+comes back to the front and the Terminal window closes by itself a few seconds later. The app, your files and
+its log stay with your normal user.
 
 ## Quick start
 

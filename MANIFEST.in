@@ -1,6 +1,7 @@
 # Source distribution: the package, its tests and documentation. Never device data or firmware.
 include AGENTS.md CHANGELOG.md CONTRIBUTING.md LICENSE README.md README.es.md SECURITY.md
 graft docs
+graft packaging
 graft tests
 graft tools
 global-exclude *.py[cod] __pycache__ .DS_Store *.bin *.dump *.partial *.wtg *.wts

@@ -26,6 +26,7 @@ devices are a possible bonus, never a reason to loosen a safety check. Reference
 | `src/xsptune/loaderblob.py` | Downloads and SHA-256-checks JieLi's `br28loader.bin` (never vendored) |
 | `src/xsptune/usbhelper.py` | **The only code that runs as root**: USB helper (stdlib only, Python 3.9 syntax), install checks, message format, socket server |
 | `src/xsptune/privileged.py` | Unprivileged side of the helper: protected Python, staging/install script, `HelperLink` (cancel vs connect), `RemotePort`, CLI launch |
+| `src/xsptune/requirements.py` | What the system must provide (libusb, Command Line Tools, polkit, WinUSB, ffmpeg/lame), official install commands run in a visible terminal; GUI: `gui/requirements.py` (Help ▸ Requirements, also at start-up when something required is missing) |
 | `src/xsptune/workspace.py` | Per-device directory: `original.bin`, `current.bin`, `pending.bin`, backups |
 | `src/xsptune/operations.py` | **Backup, plan, apply, adopt-original**: the only code that writes the flash; shared by CLI and GUI |
 | `src/xsptune/i18n.py`, `locales/*.json` | Translations: `_("English text")`, catalogs keyed by the English source; language = `--lang` > `XSPTUNE_LANG` > saved (`settings.json`) > system |
@@ -36,6 +37,7 @@ devices are a possible bonus, never a reason to loosen a safety check. Reference
 | `tests/` | `test_core.py`, `test_operations.py` (fault-injecting fake loader), `test_cli.py`, `test_i18n.py`, `test_eqcurve.py`, `test_gui.py` (offscreen, skipped without PySide6; `gui_demo.py` builds a synthetic workspace and can open the GUI on it); `test_local_regression.py` (real backups, opt-in) |
 | `tools/i18n_extract.py` | Extract/check/update translatable strings |
 | `tools/tone_sets.py` | `build`: XSPtune's own sets (recipes in `SETS`, synthesis from `xsptune.setmaker`) |
+| `tools/build_launchers.py`, `packaging/launchers/` | Release files: the wheel and the few-KB launchers (macOS `.app`, Linux script, Windows `.cmd`) that install Python, Qt and XSPtune with uv from official sources on first start. Nothing third-party is bundled |
 | `tools/make_icons.py` | Render `xsptune.png`, `.icns` and `.ico` from the SVG sources (QtSvg + `iconutil`) |
 
 ## Invariants — do not break these

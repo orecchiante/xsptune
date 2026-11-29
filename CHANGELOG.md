@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+* **Install with a few-KB launcher, nothing bundled.** Each release carries launchers for macOS (`XSPtune.app`),
+  Linux and Windows plus XSPtune's wheel. On first start the launcher explains what it will do and installs uv
+  (official installer), then Python 3.13, Qt and XSPtune with `uv tool install`, in a visible terminal and into
+  the user's folder. `tools/build_launchers.py --repo OWNER/NAME` builds them.
+* **Requirements window** (Help → Requirements…, and at start-up when something required is missing): checks
+  libusb, Apple's Command Line Tools, polkit, the WinUSB driver and ffmpeg/lame, and runs the official install
+  command in a visible terminal or opens the official page.
+* **macOS password window**: XSPtune comes back to the front once the password is accepted, and the Terminal
+  window closes by itself a few seconds after it finishes.
 * **Security: administrator rights only for a USB helper.** XSPtune no longer runs the CLI (or a temporary
   copy of it) as root, with `PYTHONPATH` or a root-owned log. A small helper, installed once into a root-owned
   folder and verified by SHA-256 on every start, runs with the system's Python and its own libusb copy and

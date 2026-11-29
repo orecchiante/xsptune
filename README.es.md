@@ -28,21 +28,56 @@ devuelve avisos, nombre y ecualización a los valores de tu primer respaldo cuan
 | Volver al original | ✅ verificado |
 | Volumen de avisos, volumen inicial, apagado automático | ❌ este firmware los ignora |
 
+## Instalación
+
+Descarga el lanzador para tu sistema desde la [última versión](../../releases/latest):
+
+| Sistema | Archivo | Estado |
+|---|---|---|
+| macOS (Apple Silicon o Intel) | `XSPtune-X.Y.Z-macOS.zip` → arrastra `XSPtune.app` a Aplicaciones | Probado (Apple Silicon) |
+| Linux | `XSPtune-X.Y.Z-Linux.tar.gz` → ejecuta `xsptune/xsptune-launcher.sh` | Sin probar |
+| Windows 10/11 | `XSPtune-X.Y.Z-Windows.zip` → ejecuta `XSPtune\XSPtune.cmd` | Experimental |
+
+El lanzador pesa unos pocos KB: **XSPtune no incluye Python, Qt ni libusb.** La primera vez que lo abres,
+una ventana de terminal explica qué va a hacer y, cuando presionas Enter, instala desde fuentes oficiales:
+[uv](https://docs.astral.sh/uv/) (el instalador de Python de Astral, solo si falta) y luego Python 3.13, Qt y
+XSPtune con `uv tool install` (unos 200 MB, una sola vez, en tu carpeta de usuario; sin contraseña de
+administrador). Las siguientes veces abre XSPtune directo. En Linux queda en el menú de aplicaciones y en
+Windows en el menú Inicio.
+
+Los lanzadores no están firmados (eso requiere una cuenta pagada de Apple o Microsoft), así que el sistema
+avisa la primera vez:
+* macOS: abre `XSPtune.app` y luego Ajustes del Sistema → Privacidad y seguridad → **Abrir igualmente**.
+* Windows: SmartScreen → **Más información** → **Ejecutar de todas formas**.
+
+Para desinstalar: `uv tool uninstall xsptune` y borra el lanzador. Tus respaldos en `~/.xsptune` se
+mantienen; borra también esa carpeta si ya no los necesitas (guarda tus vinculaciones Bluetooth).
+
+**Lo que XSPtune necesita del sistema** también se instala aparte, para que se mantenga al día. **Ayuda →
+Requisitos…** lo revisa, abre una terminal con el comando oficial de instalación o enlaza a la página
+oficial; además se abre sola al iniciar si falta algo obligatorio:
+
+* Un cable USB-C de datos.
+* Para respaldar y escribir: **libusb** y permisos de administrador para el pequeño ayudante USB de XSPtune
+  ([docs/platforms.md](docs/platforms.md#administrator-rights), en inglés). XSPtune nunca se ejecuta como root.
+  * macOS: `brew install libusb` ([Homebrew](https://brew.sh)) y las herramientas de línea de comandos de
+    Apple (`xcode-select --install`), cuyo Python ejecuta el ayudante.
+  * Linux: `libusb-1.0-0` y polkit (`pkexec`), o la regla udev (sin contraseña).
+  * Windows: `libusb-1.0.dll` y el controlador WinUSB para `4c4a:3442` (Zadig).
+* Solo para crear tus propios sets de sonidos: `ffmpeg` y `lame`.
+
+Desde el código fuente (Python 3.11 o posterior): `uv tool install '.[gui]'`, `pipx install '.[gui]'` o
+`pip install '.[gui]'`; `xsptune` es la línea de comandos y `xsptune-gui` la app.
+
 ## Interfaz gráfica
 
-¿Prefieres ventanas a comandos? Instala la interfaz gráfica opcional (Qt) y ábrela:
-
-```sh
-pip install '.[gui]'
-xsptune gui               # o el lanzador xsptune-gui
-```
-
-Tiene las mismas funciones y algunos extras: un ecualizador con la curva de respuesta en vivo, un botón
+El lanzador abre la app (desde el código fuente: `xsptune gui` o `xsptune-gui`). Tiene las mismas funciones y algunos extras: un ecualizador con la curva de respuesta en vivo, un botón
 ▶ para escuchar cada aviso con el sonido y el nivel elegidos antes de escribirlo, una lista de cambios
 preparados que puedes descartar uno por uno y una pantalla de revisión que lista exactamente qué se va a
 escribir. En Avisos → Sets ▾ → **Create with AI…** la app escribe instrucciones para que un agente de IA
 te haga un set de sonidos (ver más abajo). Para el respaldo y la escritura necesita permisos de administrador: en macOS se abre una ventana de
-Terminal donde escribes tu contraseña, así que XSPtune nunca la ve.
+Terminal donde escribes tu contraseña, así que XSPtune nunca la ve. Al aceptarla, XSPtune vuelve al
+frente y la ventana de Terminal se cierra sola unos segundos después de terminar.
 
 ## Sets de sonidos
 
