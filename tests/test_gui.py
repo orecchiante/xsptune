@@ -260,6 +260,32 @@ class RequirementsWindow(unittest.TestCase):
             w.close()
 
 
+class HelpSection(unittest.TestCase):
+    def test_help_page_is_always_available(self):
+        """Help is the last item of the sidebar, usable before the first backup, with working shortcuts."""
+        from unittest import mock
+
+        from xsptune.gui import app as gui_app
+        from xsptune.gui.help import HelpPage, sections
+        QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict(os.environ, {"XSPTUNE_HOME": tmp, "XSPTUNE_LANG": "en"}):
+            i18n.reload()
+            w = gui_app.MainWindow(poll=False)
+            last = w.nav.count() - 1
+            self.assertEqual(w.nav.item(last).text(), "Help")
+            self.assertTrue(w.nav.item(last).flags() & gui_app.Qt.ItemIsEnabled)   # no backup yet
+            page = w.pages[last]
+            self.assertIsInstance(page, HelpPage)
+            w.go_to(last)
+            self.assertIs(w.stack.currentWidget(), page)
+            with mock.patch.object(w, "show_requirements") as shown:
+                page.requirements_btn.click()
+            shown.assert_called_once_with()
+            self.assertTrue(all(q and a for _t, items in sections() for q, a in items))
+            w.close()
+
+
 class Runner(unittest.TestCase):
     """DeviceRun: the operation runs in the GUI process; only the (fake) helper is "privileged"."""
 

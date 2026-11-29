@@ -29,7 +29,7 @@ QPushButton[primary="true"] { background: %(accent)s; color: #ffffff; border: no
                               margin: 5px 6px; padding: 3px 14px; min-height: 16px; font-weight: 600; }
 QPushButton[primary="true"]:pressed { background: %(accent_pressed)s; }
 QPushButton[primary="true"]:disabled { background: %(disabled)s; color: %(muted)s; }
-QPushButton[segment] { background: %(input)s; border: 1px solid %(border)s; padding: 3px 14px; min-height: 16px; }
+QPushButton[segment] { background: %(input)s; border: 1px solid %(border)s; margin: 0; padding: 3px 14px; min-height: 16px; }
 QPushButton[segment="first"] { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
 QPushButton[segment="last"] { border-top-right-radius: 6px; border-bottom-right-radius: 6px; border-left: none; }
 QPushButton[segment]:checked { background: %(accent)s; color: #ffffff; border-color: %(accent)s; }
@@ -178,13 +178,14 @@ class MainWindow(QMainWindow):
         self.latest = None
         self.player = TonePlayer(self)
 
-        self.pages = [HomePage(self), TonesPage(self), EqPage(self), NamePage(self)]
+        from .help import HelpPage
+        self.pages = [HomePage(self), TonesPage(self), EqPage(self), NamePage(self), HelpPage(self)]
         self.operation = OperationPage(self)            # not in the navigation: shown for backup/write
         self.operation.back_btn.clicked.connect(self.leave_operation)
         self.operation.done.clicked.connect(self.leave_operation)
         self.operation.go.clicked.connect(lambda: self.run_device("apply"))
         self.nav = QListWidget(objectName="nav")
-        self.nav.addItems([_("Home"), _("Tones"), _("Equalizer"), _("Name")])
+        self.nav.addItems([_("Home"), _("Tones"), _("Equalizer"), _("Name"), _("Help")])
         self.nav.setFixedWidth(190)
         self.stack = QStackedWidget()
         for p in self.pages:
@@ -432,7 +433,7 @@ class MainWindow(QMainWindow):
         self.device_run = None
         self.nav.setEnabled(True)
         self.load_workspace()
-        self.stack.setCurrentIndex(max(0, min(self.return_to, 3)) if self.dev else 0)
+        self.stack.setCurrentIndex(max(0, min(self.return_to, len(self.pages) - 1)) if self.dev else 0)
         self.nav.setCurrentRow(self.stack.currentIndex())
         self.poll()
 
