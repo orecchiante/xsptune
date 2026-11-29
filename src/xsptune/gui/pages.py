@@ -18,7 +18,7 @@ from PySide6.QtGui import (QColor, QDesktopServices, QFont, QGuiApplication, QIc
                            QPolygonF)
 from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QComboBox, QFrame, QGridLayout, QHBoxLayout,
                                QFileDialog, QHeaderView, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton,
-                               QScrollArea, QSizePolicy, QSlider,
+                               QScrollArea, QSizePolicy,
                                QRadioButton, QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout, QWidget)
 
 from .. import edits, effects, tones, tonesets
@@ -435,7 +435,7 @@ class TonesPage(Page):
         grid.addLayout(sound_row, 0, 1, 1, 2)
         grid.addWidget(self.set_info, 1, 1, 1, 2)
         grid.addWidget(QLabel(_("Level")), 2, 0)
-        self.all_slider = QSlider(Qt.Horizontal)
+        self.all_slider = BandSlider(Qt.Horizontal)        # same look as the equalizer's sliders
         self.all_slider.setRange(-TONE_STEPS, 0)
         self.all_slider.setPageStep(2)
         self.all_slider.setAccessibleName(_("Level of all tones"))

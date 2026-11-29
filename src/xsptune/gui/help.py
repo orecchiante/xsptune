@@ -36,8 +36,8 @@ def _password() -> str:
                  "password does nothing.")
     if sys.platform == "win32":
         return _("On Windows XSPtune needs no password: the WinUSB driver gives it access to the speaker.")
-    return _("The system asks for your password in its own window (polkit). XSPtune never sees it: only its "
-             "small USB helper gets administrator rights. A wrong or cancelled password does nothing.")
+    return _("The system asks for it in its own window. XSPtune never sees it: only its small USB helper gets "
+             "administrator rights. A wrong or cancelled password does nothing.")
 
 
 def _unsigned() -> str | None:
@@ -60,29 +60,30 @@ def sections() -> list[tuple[str, list[Entry]]]:
     return [
         (_("Connecting the speaker"), [
             Entry(_("XSPtune says the speaker is not connected"),
-                  _("Use a USB data cable: many cables only charge. Connect it directly to the computer, not "
-                    "through a hub, and turn the speaker on (hold the power button until it lights up). If a "
-                    "backup or write ended a moment ago, the speaker may still be in maintenance mode: unplug "
-                    "the cable, wait about 10 seconds and turn it on again.")),
+                  _("1. Turn the speaker on: hold the power button until it lights up.\n"
+                    "2. Use a USB data cable: many cables only charge.\n"
+                    "3. Connect it directly to the computer, not through a hub.\n\n"
+                    "Right after a backup or write the speaker is still in maintenance mode (the mode XSPtune "
+                    "uses to read and write it): unplug the cable, wait about 10 seconds and turn it on again.")),
             Entry(_("Backup or write says libusb, a driver or a permission is missing"),
                   _("Something XSPtune needs from your system is not installed. Requirements shows what is "
-                    "missing and installs it from the official source, in a window where you can follow every "
-                    "step."), "requirements"),
+                    "missing and how to install it from the official source."), "requirements"),
         ]),
         (_("Backup and write"), [
             Entry(_("The speaker does not turn on after a backup or write"),
-                  _("While the cable is connected after a backup or write, the speaker stays in maintenance mode "
-                    "and plays nothing. Unplug the cable, wait about 10 seconds and hold the power button until "
-                    "it lights up; if the battery is low, charge it first. XSPtune never changes the speaker's "
-                    "program code. If it still does not start but XSPtune detects it, write again, or restore "
-                    "factory settings and write.")),
+                  _("1. Unplug the cable.\n"
+                    "2. Wait about 10 seconds.\n"
+                    "3. Hold the power button until the speaker lights up. If the battery is low, charge it first.\n\n"
+                    "While the cable stays connected after a backup or write, the speaker is in maintenance mode "
+                    "and plays nothing. XSPtune never changes its program code. If the speaker still does not "
+                    "start but XSPtune detects it, choose Review and write… again.")),
             Entry(_("A write stopped halfway"),
                   _("Keep the cable connected and write again: XSPtune checks every sector and resumes where it "
                     "stopped. Then make a new backup.")),
             Entry(_("The backup was not accepted"),
-                  _("XSPtune keeps a backup only when two full reads match and every check passes. Otherwise it "
-                    "saves it apart, marked as rejected, and changes nothing. Keep the cable still, connect the "
-                    "speaker directly to the computer and make a new backup.")),
+                  _("Make a new backup with the speaker connected directly to the computer and the cable still. "
+                    "XSPtune accepts a backup only when two full reads match and every check passes; otherwise it "
+                    "keeps it apart, marked as rejected, and changes nothing.")),
             Entry(_("Where do I type my password?"), _password()),
         ]),
         (_("Sounds, name and equalizer"), [
@@ -90,8 +91,8 @@ def sections() -> list[tuple[str, list[Entry]]]:
                   _("Phones and computers remember the name from the first pairing. Remove the speaker from their "
                     "Bluetooth list and pair it again.")),
             Entry(_("I want the original sounds, name or equalizer back"),
-                  _("On Home, choose Restore factory settings and then write. They return to their values in your "
-                    "first backup, which XSPtune keeps as your factory reference."), "home"),
+                  _("Your first backup is kept as your factory reference. On Home, choose Restore factory "
+                    "settings and confirm with Review and write…"), "home"),
             Entry(_("Why can't I change the tone volume or the auto-off time?"),
                   _("This speaker's firmware ignores those settings, so XSPtune does not offer them.")),
         ]),
@@ -102,7 +103,7 @@ def sections() -> list[tuple[str, list[Entry]]]:
                     "share them, not even when reporting a problem."), "folder"),
             Entry(_("How do I report a problem?"),
                   _("Open an issue on XSPtune's GitHub page. Say what you did, your system and XSPtune's version "
-                    "(Help → About XSPtune). Do not attach backups.")),
+                    "(shown at the bottom of the sidebar). Do not attach backups.")),
         ]),
     ]
 

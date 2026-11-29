@@ -52,3 +52,37 @@ def svg_icon(name: str, color, selected=None, size: int = 16):
         pix.setDevicePixelRatio(ratio)
         icon.addPixmap(pix, mode)
     return icon
+
+
+_UI_DIR: str | None = None
+
+
+def ui_image(svg: str) -> str:
+    """Path of a small SVG drawn at run time for the style sheet (it depends on the accent colour), kept in a
+    private temporary folder that is removed when XSPtune quits."""
+    import atexit
+    import hashlib
+    import os
+    import shutil
+    import tempfile
+    global _UI_DIR
+    if _UI_DIR is None:
+        _UI_DIR = tempfile.mkdtemp(prefix="xsptune-ui-")                # mode 700
+        atexit.register(shutil.rmtree, _UI_DIR, True)
+    path = os.path.join(_UI_DIR, hashlib.sha256(svg.encode()).hexdigest()[:16] + ".svg")
+    if not os.path.exists(path):
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(svg)
+    return path.replace("\\", "/")
+
+
+def radio_images(accent_name: str, dark: bool) -> dict:
+    """Radio buttons in the current macOS look: a flat grey disc, or the accent colour with a white dot;
+    keyboard focus adds a ring (not colour alone)."""
+    off = '<circle cx="8" cy="8" r="7.5" fill="%s" fill-opacity="%s"/>' % (("#ffffff", "0.16") if dark else ("#000000", "0.1"))
+    on = f'<circle cx="8" cy="8" r="7.5" fill="{accent_name}"/><circle cx="8" cy="8" r="3" fill="#ffffff"/>'
+    ring = f'<circle cx="8" cy="8" r="6.9" fill="none" stroke="{accent_name}" stroke-width="1.4"/>'
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">%s</svg>'
+    return {"radio_off": ui_image(svg % off), "radio_on": ui_image(svg % on),
+            "radio_off_focus": ui_image(svg % (off + ring)),
+            "radio_on_focus": ui_image(svg % (on + ring.replace(accent_name, "#ffffff").replace('r="6.9"', 'r="5.6"')))}

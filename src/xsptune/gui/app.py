@@ -73,6 +73,12 @@ QComboBox:disabled { background: %(button_disabled)s; color: %(button_disabled_t
 QComboBox::drop-down { border: none; width: 22px; subcontrol-origin: padding; subcontrol-position: right center; }
 QComboBox::down-arrow { image: url("%(chevrons)s"); width: 9px; height: 14px; }
 QMenu { background: %(menu)s; }
+QRadioButton { spacing: 7px; }
+QRadioButton::indicator { width: 16px; height: 16px; }
+QRadioButton::indicator:unchecked { image: url("%(radio_off)s"); }
+QRadioButton::indicator:checked { image: url("%(radio_on)s"); }
+QRadioButton::indicator:unchecked:focus { image: url("%(radio_off_focus)s"); }
+QRadioButton::indicator:checked:focus { image: url("%(radio_on_focus)s"); }
 """
 MAC_WINDOW = {False: (255, 255, 255), True: (30, 30, 30)}             # current macOS look, light / dark
 # (fill, pressed, disabled fill, disabled text), measured from the native look
@@ -117,7 +123,9 @@ def style_sheet(app) -> str:
         button, pressed, off, off_text = MAC_BUTTON[dark]
         from importlib import resources
         chevrons = resources.files("xsptune.gui").joinpath("resources", f"chevrons-{'dark' if dark else 'light'}.svg")
-        extra = MAC_STYLE % {"window": _mix(window, window, 0), "button": button, "button_pressed": pressed,
+        from .colors import radio_images
+        extra = MAC_STYLE % {**radio_images(accent(pal).name(), dark),
+                             "window": _mix(window, window, 0), "button": button, "button_pressed": pressed,
                              "chevrons": str(chevrons).replace('"', ""), "menu": "#282828" if dark else "#ffffff",
                              "button_disabled": off, "button_disabled_text": off_text, "accent": accent(pal).name(),
                              "accent_pressed": _mix(acc, (0, 0, 0), 0.18)}
