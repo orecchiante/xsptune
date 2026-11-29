@@ -44,8 +44,10 @@ QTableWidget#tones QHeaderView::section { background: transparent; border: none;
                                           border-bottom: 1px solid %(border)s; padding: 4px 6px; }
 QToolButton#play { border: none; padding: 2px; }
 QPushButton[faq="true"], QPushButton[faq="true"]:checked, QPushButton[faq="true"]:pressed {
-    background: transparent; border: none; margin: 0; padding: 5px 0; text-align: left; font-weight: 600; }
-QPushButton[faq="true"]:hover, QPushButton[faq="true"]:focus { color: %(accent)s; }
+    background: transparent; border: none; border-radius: 5px; margin: 0; padding: 5px 6px; text-align: left;
+    font-weight: 600; }
+QPushButton[faq="true"]:hover { color: %(accent)s; }
+QPushButton[faq="true"]:focus { color: %(accent)s; background: %(input)s; }
 QListWidget#nav { border: none; background: transparent; padding-top: 12px; outline: none; }
 QListWidget#nav::item { padding: 5px 10px; margin: 1px 10px; border-radius: 6px; }
 QListWidget#nav::item:selected:active { background: %(accent)s; color: #ffffff; }
@@ -286,6 +288,9 @@ class MainWindow(QMainWindow):
             m.addAction(a)
 
         m = self.menuBar().addMenu(_("&Help"))
+        a = m.addAction(_("XSPtune Help"))                          # first item of the Help menu (Apple HIG)
+        a.setShortcut(QKeySequence.HelpContents)                    # ⌘? on macOS, F1 elsewhere
+        a.triggered.connect(lambda: self.go_to(len(self.pages) - 1))
         a = m.addAction(_("Requirements…"))
         a.triggered.connect(lambda: self.show_requirements())   # triggered(bool) must not reach reqs
         a = m.addAction(_("About XSPtune"))

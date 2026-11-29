@@ -348,6 +348,7 @@
   "Write to the speaker": "Tulis ke pengeras suara",
   "Writing and verifying sector {i} of {n}…": "Menulis dan memverifikasi sektor {i} dari {n}…",
   "Writing to the speaker": "Menulis ke pengeras suara",
+  "XSPtune Help": "",
   "XSPtune asks for your password with polkit (pkexec), or you can install the udev rule described in docs/platforms.md.": "",
   "XSPtune does not bundle other programs: what it needs is installed separately, from official sources, so it stays up to date. “Install” opens a terminal window that shows the official command while it runs.": "",
   "XSPtune keeps a backup only when two full reads match and every check passes. Otherwise it saves it apart, marked as rejected, and changes nothing. Keep the cable still, connect the speaker directly to the computer and make a new backup.": "",

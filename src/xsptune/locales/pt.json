@@ -348,6 +348,7 @@
   "Write to the speaker": "Gravar na caixa de som",
   "Writing and verifying sector {i} of {n}…": "Gravando e verificando o setor {i} de {n}…",
   "Writing to the speaker": "Gravando na caixa de som",
+  "XSPtune Help": "",
   "XSPtune asks for your password with polkit (pkexec), or you can install the udev rule described in docs/platforms.md.": "",
   "XSPtune does not bundle other programs: what it needs is installed separately, from official sources, so it stays up to date. “Install” opens a terminal window that shows the official command while it runs.": "",
   "XSPtune keeps a backup only when two full reads match and every check passes. Otherwise it saves it apart, marked as rejected, and changes nothing. Keep the cable still, connect the speaker directly to the computer and make a new backup.": "",

@@ -293,7 +293,30 @@ class HelpSection(unittest.TestCase):
             with mock.patch.object(gui_app.sys, "platform", "darwin"):      # only this system's instructions
                 text = " ".join(e.answer for _t, items in sections() for e in items)
             self.assertNotIn("Windows", text.replace("WinUSB", ""))
+            # Apple HIG: the app's help is the first item of the Help menu
+            help_menu = next(m.menu() for m in w.menuBar().actions() if m.text() == "&Help")
+            first = help_menu.actions()[0]
+            self.assertEqual(first.text(), "XSPtune Help")
+            w.go_to(0)
+            first.trigger()
+            self.assertIs(w.stack.currentWidget(), page)
             w.close()
+
+    def test_disclosure_triangle_follows_the_reading_direction(self):
+        from xsptune.gui.help import disclosure_icon
+        QApplication.instance() or QApplication([])
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QPushButton
+        b = QPushButton()
+
+        def dark_side(icon):           # which half holds more of the triangle: it points away from its base
+            img = icon.pixmap(27, 27).toImage()
+            left = sum(img.pixelColor(x, y).alpha() for x in range(0, 9) for y in range(27))
+            right = sum(img.pixelColor(x, y).alpha() for x in range(18, 27) for y in range(27))
+            return "left" if left > right else "right"
+        self.assertEqual(dark_side(disclosure_icon(b, False)), "left")     # base at the leading edge, points right
+        b.setLayoutDirection(Qt.RightToLeft)
+        self.assertEqual(dark_side(disclosure_icon(b, False)), "right")    # mirrored: points left
 
 
 class Runner(unittest.TestCase):

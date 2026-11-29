@@ -10,12 +10,12 @@ from __future__ import annotations
 import sys
 from dataclasses import dataclass
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QFontDatabase, QGuiApplication
+from PySide6.QtCore import QEvent, QPointF, QSize, Qt
+from PySide6.QtGui import QFontDatabase, QGuiApplication, QIcon, QPainter, QPixmap, QPolygonF
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..i18n import _
-from .pages import Card, Page, paragraph
+from .pages import Card, Page, muted_color, paragraph
 
 UNINSTALL = "uv tool uninstall xsptune"
 
@@ -107,25 +107,52 @@ def sections() -> list[tuple[str, list[Entry]]]:
     ]
 
 
+def disclosure_icon(widget, open_: bool, size: int = 9) -> QIcon:
+    """A macOS-style disclosure triangle in the secondary text colour (Apple HIG, Disclosure controls): it
+    points inward from the leading edge when closed (right, or left in right-to-left languages) and down
+    when open."""
+    ratio = 3
+    pix = QPixmap(size * ratio, size * ratio)
+    pix.fill(Qt.transparent)
+    p = QPainter(pix)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.scale(ratio, ratio)
+    p.setPen(Qt.NoPen)
+    p.setBrush(muted_color(widget))
+    if open_:
+        points = [(1, 2.5), (size - 1, 2.5), (size / 2, size - 1.5)]
+    elif widget.layoutDirection() == Qt.RightToLeft:
+        points = [(size - 2.5, 1), (size - 2.5, size - 1), (1.5, size / 2)]
+    else:
+        points = [(2.5, 1), (2.5, size - 1), (size - 1.5, size / 2)]
+    p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points]))
+    p.end()
+    pix.setDevicePixelRatio(ratio)
+    return QIcon(pix)
+
+
 class Question(QWidget):
     """A question that opens and closes its answer."""
 
     def __init__(self, page: "HelpPage", entry: Entry):
         super().__init__()
         self.entry = entry
-        self.toggle = QPushButton(checkable=True)
+        self.toggle = QPushButton(entry.question, checkable=True)
         self.toggle.setProperty("faq", True)
+        self.toggle.setIconSize(QSize(9, 9))
         self.toggle.setAccessibleName(entry.question)
         self.toggle.toggled.connect(self._show)
         self.answer = QWidget()
         box = QVBoxLayout(self.answer)
-        box.setContentsMargins(18, 0, 0, 6)
+        box.setContentsMargins(24, 0, 0, 6)              # aligned with the question text, after the triangle
         box.setSpacing(6)
         box.addWidget(paragraph(entry.answer, muted=False))
         self.button = None
         if entry.command:
             code = QLabel(entry.command)
-            code.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
+            mono = QFontDatabase.systemFont(QFontDatabase.FixedFont)
+            mono.setPointSizeF(self.font().pointSizeF())                # body size, like the answer
+            code.setFont(mono)
             code.setTextInteractionFlags(Qt.TextSelectableByMouse)
             box.addWidget(code)
         if entry.action:
@@ -149,8 +176,13 @@ class Question(QWidget):
         self._show(False)
 
     def _show(self, on: bool) -> None:
-        self.toggle.setText(("▾  " if on else "▸  ") + self.entry.question)
+        self.toggle.setIcon(disclosure_icon(self.toggle, on))
         self.answer.setVisible(on)
+
+    def changeEvent(self, event) -> None:                   # light/dark switch, language direction
+        super().changeEvent(event)
+        if event.type() in (QEvent.PaletteChange, QEvent.LayoutDirectionChange):
+            self._show(self.toggle.isChecked())
 
 
 class HelpPage(Page):
