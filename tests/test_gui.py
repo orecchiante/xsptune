@@ -279,10 +279,20 @@ class HelpSection(unittest.TestCase):
             self.assertIsInstance(page, HelpPage)
             w.go_to(last)
             self.assertIs(w.stack.currentWidget(), page)
+            self.assertTrue(all(e.question and e.answer for _t, items in sections() for e in items))
+            q = next(q for q in page.questions if q.entry.action == "requirements")
+            self.assertTrue(q.answer.isHidden())                           # answers start closed
+            q.toggle.click()
+            self.assertFalse(q.answer.isHidden())
             with mock.patch.object(w, "show_requirements") as shown:
-                page.requirements_btn.click()
+                q.button.click()
             shown.assert_called_once_with()
-            self.assertTrue(all(q and a for _t, items in sections() for q, a in items))
+            copy = next(q for q in page.questions if q.entry.action == "copy")
+            copy.button.click()
+            self.assertEqual(QApplication.clipboard().text(), "uv tool uninstall xsptune")
+            with mock.patch.object(gui_app.sys, "platform", "darwin"):      # only this system's instructions
+                text = " ".join(e.answer for _t, items in sections() for e in items)
+            self.assertNotIn("Windows", text.replace("WinUSB", ""))
             w.close()
 
 

@@ -29,7 +29,8 @@ QPushButton[primary="true"] { background: %(accent)s; color: #ffffff; border: no
                               margin: 5px 6px; padding: 3px 14px; min-height: 16px; font-weight: 600; }
 QPushButton[primary="true"]:pressed { background: %(accent_pressed)s; }
 QPushButton[primary="true"]:disabled { background: %(disabled)s; color: %(muted)s; }
-QPushButton[segment] { background: %(input)s; border: 1px solid %(border)s; margin: 0; padding: 3px 14px; min-height: 16px; }
+QPushButton[segment] { background: %(input)s; border: 1px solid %(border)s; border-radius: 0; margin: 0; padding: 3px 14px;
+                       min-height: 16px; }
 QPushButton[segment="first"] { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
 QPushButton[segment="last"] { border-top-right-radius: 6px; border-bottom-right-radius: 6px; border-left: none; }
 QPushButton[segment]:checked { background: %(accent)s; color: #ffffff; border-color: %(accent)s; }
@@ -42,6 +43,9 @@ QTableWidget#tones QHeaderView, QTableWidget#tones QTableCornerButton::section {
 QTableWidget#tones QHeaderView::section { background: transparent; border: none; color: %(muted)s;
                                           border-bottom: 1px solid %(border)s; padding: 4px 6px; }
 QToolButton#play { border: none; padding: 2px; }
+QPushButton[faq="true"], QPushButton[faq="true"]:checked, QPushButton[faq="true"]:pressed {
+    background: transparent; border: none; margin: 0; padding: 5px 0; text-align: left; font-weight: 600; }
+QPushButton[faq="true"]:hover, QPushButton[faq="true"]:focus { color: %(accent)s; }
 QListWidget#nav { border: none; background: transparent; padding-top: 12px; outline: none; }
 QListWidget#nav::item { padding: 5px 10px; margin: 1px 10px; border-radius: 6px; }
 QListWidget#nav::item:selected:active { background: %(accent)s; color: #ffffff; }

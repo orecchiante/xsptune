@@ -1,99 +1,174 @@
-"""Help page: answers to common problems, grouped by topic, with shortcuts to Requirements and the data folder.
+"""Help page: answers to common problems, grouped by topic.
 
-The answers follow docs/safety.md and docs/platforms.md: they never promise more than XSPtune does (it does
-not write program code, so it cannot repair a speaker whose firmware no longer starts).
+Each question opens and closes its answer (keyboard: Tab, then Space). Answers show only what applies to
+this system and carry the action they talk about (Requirements, data folder, Home, copy a command) as a
+button. The answers follow docs/safety.md and docs/platforms.md and never promise more than XSPtune does:
+it does not write program code, so it cannot repair a speaker whose firmware no longer starts.
 """
 from __future__ import annotations
 
-from PySide6.QtWidgets import QHBoxLayout, QPushButton
+import sys
+from dataclasses import dataclass
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFontDatabase, QGuiApplication
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..i18n import _
-from .pages import Card, Page, heading, paragraph
+from .pages import Card, Page, paragraph
+
+UNINSTALL = "uv tool uninstall xsptune"
 
 
-def sections() -> list[tuple[str, list[tuple[str, str]]]]:
+@dataclass
+class Entry:
+    question: str
+    answer: str
+    action: str | None = None          # "requirements", "folder", "home" or "copy"
+    command: str | None = None         # shown in monospace with a Copy button (action "copy")
+
+
+def _password() -> str:
+    if sys.platform == "darwin":
+        return _("A Terminal window asks for the password you use to log in to your Mac. Nothing appears while "
+                 "you type; that is normal. XSPtune never sees it: only its small USB helper gets administrator "
+                 "rights. You can cancel in XSPtune until the password is accepted; a wrong or cancelled "
+                 "password does nothing.")
+    if sys.platform == "win32":
+        return _("On Windows XSPtune needs no password: the WinUSB driver gives it access to the speaker.")
+    return _("The system asks for your password in its own window (polkit). XSPtune never sees it: only its "
+             "small USB helper gets administrator rights. A wrong or cancelled password does nothing.")
+
+
+def _unsigned() -> str | None:
+    if sys.platform == "darwin":
+        return _("XSPtune's launcher is not signed (that needs a paid Apple account). Open it once, then go to "
+                 "System Settings → Privacy & Security and choose Open Anyway.")
+    if sys.platform == "win32":
+        return _("XSPtune's launcher is not signed (that needs a paid Microsoft account). When Windows warns "
+                 "you, choose More info → Run anyway.")
+    return None
+
+
+def sections() -> list[tuple[str, list[Entry]]]:
+    install = [Entry(_("How do I uninstall XSPtune?"),
+                     _("Run this command in a terminal and delete the XSPtune launcher. Your backups stay in the "
+                       "data folder; delete it too if you no longer need them."), "copy", UNINSTALL)]
+    unsigned = _unsigned()
+    if unsigned:
+        install.insert(0, Entry(_("The system says XSPtune cannot be opened"), unsigned))
     return [
         (_("Connecting the speaker"), [
-            (_("XSPtune says the speaker is not connected"),
-             _("Use a USB data cable: many cables only charge. Connect it directly to the computer, not through a "
-               "hub, and turn the speaker on (hold the power button until it lights up). If a backup or write "
-               "ended a moment ago, the speaker may still be in maintenance mode: unplug the cable, wait about "
-               "10 seconds and turn it on again.")),
-            (_("Backup or write says libusb, a driver or a permission is missing"),
-             _("Something XSPtune needs from your system is not installed. Open Requirements: it shows what is "
-               "missing and installs it from the official source, in a window where you can follow every step.")),
+            Entry(_("XSPtune says the speaker is not connected"),
+                  _("Use a USB data cable: many cables only charge. Connect it directly to the computer, not "
+                    "through a hub, and turn the speaker on (hold the power button until it lights up). If a "
+                    "backup or write ended a moment ago, the speaker may still be in maintenance mode: unplug "
+                    "the cable, wait about 10 seconds and turn it on again.")),
+            Entry(_("Backup or write says libusb, a driver or a permission is missing"),
+                  _("Something XSPtune needs from your system is not installed. Requirements shows what is "
+                    "missing and installs it from the official source, in a window where you can follow every "
+                    "step."), "requirements"),
         ]),
         (_("Backup and write"), [
-            (_("The speaker does not turn on after a backup or write"),
-             _("While the cable is connected after a backup or write, the speaker stays in maintenance mode and "
-               "plays nothing. Unplug the cable, wait about 10 seconds and hold the power button until it lights "
-               "up; if the battery is low, charge it first. XSPtune never changes the speaker's program code. If "
-               "it still does not start but XSPtune detects it, write again, or restore factory settings and "
-               "write.")),
-            (_("A write stopped halfway"),
-             _("Keep the cable connected and write again: XSPtune checks every sector and resumes where it "
-               "stopped. Then make a new backup.")),
-            (_("The backup was not accepted"),
-             _("XSPtune keeps a backup only when two full reads match and every check passes. Otherwise it saves "
-               "it apart, marked as rejected, and changes nothing. Keep the cable still, connect the speaker "
-               "directly to the computer and make a new backup.")),
-            (_("Where do I type my password?"),
-             _("On a Mac, a Terminal window asks for the password you use to log in. Nothing appears while you "
-               "type; that is normal. XSPtune never sees it: only its small USB helper gets administrator "
-               "rights. You can cancel in XSPtune until the password is accepted; a wrong or cancelled password "
-               "does nothing. On Linux the system asks for it in its own window.")),
+            Entry(_("The speaker does not turn on after a backup or write"),
+                  _("While the cable is connected after a backup or write, the speaker stays in maintenance mode "
+                    "and plays nothing. Unplug the cable, wait about 10 seconds and hold the power button until "
+                    "it lights up; if the battery is low, charge it first. XSPtune never changes the speaker's "
+                    "program code. If it still does not start but XSPtune detects it, write again, or restore "
+                    "factory settings and write.")),
+            Entry(_("A write stopped halfway"),
+                  _("Keep the cable connected and write again: XSPtune checks every sector and resumes where it "
+                    "stopped. Then make a new backup.")),
+            Entry(_("The backup was not accepted"),
+                  _("XSPtune keeps a backup only when two full reads match and every check passes. Otherwise it "
+                    "saves it apart, marked as rejected, and changes nothing. Keep the cable still, connect the "
+                    "speaker directly to the computer and make a new backup.")),
+            Entry(_("Where do I type my password?"), _password()),
         ]),
         (_("Sounds, name and equalizer"), [
-            (_("My phone still shows the old name"),
-             _("Phones and computers remember the name from the first pairing. Remove the speaker from their "
-               "Bluetooth list and pair it again.")),
-            (_("I want the original sounds, name or equalizer back"),
-             _("On Home, choose Restore factory settings and then write. They return to their values in your "
-               "first backup, which XSPtune keeps as your factory reference.")),
-            (_("Why can't I change the tone volume or the auto-off time?"),
-             _("This speaker's firmware ignores those settings, so XSPtune does not offer them.")),
+            Entry(_("My phone still shows the old name"),
+                  _("Phones and computers remember the name from the first pairing. Remove the speaker from their "
+                    "Bluetooth list and pair it again.")),
+            Entry(_("I want the original sounds, name or equalizer back"),
+                  _("On Home, choose Restore factory settings and then write. They return to their values in your "
+                    "first backup, which XSPtune keeps as your factory reference."), "home"),
+            Entry(_("Why can't I change the tone volume or the auto-off time?"),
+                  _("This speaker's firmware ignores those settings, so XSPtune does not offer them.")),
         ]),
-        (_("Installation"), [
-            (_("The system says XSPtune cannot be opened"),
-             _("XSPtune's launcher is not signed (that needs a paid Apple or Microsoft account). On a Mac, open "
-               "it once, then go to System Settings → Privacy & Security and choose Open Anyway. On Windows, "
-               "choose More info → Run anyway.")),
-            (_("How do I uninstall XSPtune?"),
-             _("Run `uv tool uninstall xsptune` in a terminal and delete the XSPtune launcher. Your backups stay "
-               "in the data folder; delete it too if you no longer need them.")),
-        ]),
+        (_("Installation"), install),
         (_("Your data"), [
-            (_("Where are my backups?"),
-             _("In the data folder (button above). They contain your Bluetooth pairings: keep them private and "
-               "never share them, not even when reporting a problem.")),
-            (_("How do I report a problem?"),
-             _("Open an issue on XSPtune's GitHub page. Say what you did, your system and XSPtune's version "
-               "(Help → About XSPtune). Do not attach backups.")),
+            Entry(_("Where are my backups?"),
+                  _("In XSPtune's data folder. They contain your Bluetooth pairings: keep them private and never "
+                    "share them, not even when reporting a problem."), "folder"),
+            Entry(_("How do I report a problem?"),
+                  _("Open an issue on XSPtune's GitHub page. Say what you did, your system and XSPtune's version "
+                    "(Help → About XSPtune). Do not attach backups.")),
         ]),
     ]
 
 
+class Question(QWidget):
+    """A question that opens and closes its answer."""
+
+    def __init__(self, page: "HelpPage", entry: Entry):
+        super().__init__()
+        self.entry = entry
+        self.toggle = QPushButton(checkable=True)
+        self.toggle.setProperty("faq", True)
+        self.toggle.setAccessibleName(entry.question)
+        self.toggle.toggled.connect(self._show)
+        self.answer = QWidget()
+        box = QVBoxLayout(self.answer)
+        box.setContentsMargins(18, 0, 0, 6)
+        box.setSpacing(6)
+        box.addWidget(paragraph(entry.answer, muted=False))
+        self.button = None
+        if entry.command:
+            code = QLabel(entry.command)
+            code.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
+            code.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            box.addWidget(code)
+        if entry.action:
+            label, slot = {
+                "requirements": (_("Requirements…"), lambda: page.win.show_requirements()),
+                "folder": (_("Open data folder"), lambda: page.win.open_data_folder()),
+                "home": (_("Go to Home"), lambda: page.win.go_to(0)),
+                "copy": (_("Copy command"), lambda: page.copy(entry.command)),
+            }[entry.action]
+            self.button = QPushButton(label)
+            self.button.clicked.connect(slot)
+            row = QHBoxLayout()
+            row.addWidget(self.button)
+            row.addStretch(1)
+            box.addLayout(row)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(2)
+        lay.addWidget(self.toggle)
+        lay.addWidget(self.answer)
+        self._show(False)
+
+    def _show(self, on: bool) -> None:
+        self.toggle.setText(("▾  " if on else "▸  ") + self.entry.question)
+        self.answer.setVisible(on)
+
+
 class HelpPage(Page):
     def __init__(self, win):
-        super().__init__(win, _("Help"), _("Answers to common problems. Something missing? Check the requirements "
-                                           "first; they cause most problems."))
-        row = QHBoxLayout()
-        self.requirements_btn = QPushButton(_("Requirements…"))
-        self.requirements_btn.clicked.connect(lambda: win.show_requirements())
-        self.folder_btn = QPushButton(_("Open data folder"))
-        self.folder_btn.clicked.connect(win.open_data_folder)
-        row.addWidget(self.requirements_btn)
-        row.addWidget(self.folder_btn)
-        row.addStretch(1)
-        self.body.addLayout(row)
-        for title, items in sections():
+        super().__init__(win, _("Help"), _("Answers to common problems. Choose a question to see its answer."))
+        self.questions: list[Question] = []
+        for title, entries in sections():
             card = Card(title)
-            for question, answer in items:
-                card.box.addSpacing(4)
-                card.box.addWidget(heading(question, 1.0))
-                card.box.addWidget(paragraph(answer))
+            card.box.setSpacing(2)
+            for entry in entries:
+                q = Question(self, entry)
+                self.questions.append(q)
+                card.box.addWidget(q)
             self.body.addWidget(card)
         self.finish()
+
+    def copy(self, text: str) -> None:
+        QGuiApplication.clipboard().setText(text)
 
     def refresh(self, state) -> None:
         pass
