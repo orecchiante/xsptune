@@ -60,7 +60,7 @@ if [ "$mode" = "--desktop" ]; then
 [Desktop Entry]
 Type=Application
 Name=XSPtune
-Comment=Back up and tune the Xiaomi Sound Pocket speaker
+Comment=Customize the Xiaomi Sound Pocket speaker
 Exec=$bin/xsptune-gui
 Icon=xsptune
 Terminal=false

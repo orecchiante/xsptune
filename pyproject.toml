@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "xsptune"
 version = "0.1.0"
-description = "Backup, inspect and tune the Xiaomi Sound Pocket (MDZ-37-DB), a JieLi JL701N (BR28) Bluetooth speaker"
+description = "Customize the prompt tones, Bluetooth name and equalizer of the Xiaomi Sound Pocket (MDZ-37-DB), a JieLi JL701N (BR28) Bluetooth speaker"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

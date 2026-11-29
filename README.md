@@ -4,16 +4,16 @@
 [![Latest release](https://img.shields.io/github/v/release/orecchiante/xsptune)](https://github.com/orecchiante/xsptune/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Back up and tune the Xiaomi Sound Pocket Bluetooth speaker (prompt tones, name, equalizer).
+Customize the prompt tones, Bluetooth name and equalizer of the Xiaomi Sound Pocket speaker.
 
-[Leer en español](README.es.md)
+**English** · [简体中文](docs/readme/README.zh.md) · [हिन्दी](docs/readme/README.hi.md) · [Español](docs/readme/README.es.md) · [العربية](docs/readme/README.ar.md) · [Français](docs/readme/README.fr.md) · [বাংলা](docs/readme/README.bn.md) · [Português](docs/readme/README.pt.md) · [Русский](docs/readme/README.ru.md) · [Bahasa Indonesia](docs/readme/README.id.md)
 
 ![Screenshot of XSPtune's Tones screen: a sound and level for all prompt tones, and a list of each tone with its sound, level and a play button.](docs/images/xsptune-tones.png)
 
-XSPtune is a desktop app and a command-line tool for the Xiaomi Sound Pocket (MDZ-37-DB). It makes a full
-backup of the speaker's memory and then lets you change three things stored there: the prompt tones (the
-short sounds the speaker plays when it turns on, connects or runs low on battery), the Bluetooth name and
-the equalizer. Every change can be reverted to the values of your first backup.
+XSPtune is a desktop app and a command-line tool for the Xiaomi Sound Pocket (MDZ-37-DB). It changes the
+prompt tones (the short sounds the speaker plays when it turns on, connects or runs low on battery), the
+Bluetooth name and the equalizer. These settings are stored in the speaker's flash memory, so before the first
+change XSPtune makes a full backup, checks every write against it and can return everything to those values.
 
 > [!WARNING]
 > XSPtune writes to the speaker's flash memory. It checks every step and changes nothing but prompt tones,
@@ -40,12 +40,12 @@ the equalizer. Every change can be reverted to the values of your first backup.
 
 | Feature | Status on the reference speaker |
 |---|---|
-| Full backup of the 1 MiB flash memory | ✅ Verified |
 | Lower the prompt tones, each one or all, in 1.5 dB steps | ✅ Verified (−12 and −18 dB) |
 | Replace the prompt tones with a sound set: one of XSPtune's four or your own | ✅ Verified (Soft set; other sets use the same steps) |
 | Change the Bluetooth name | ✅ Verified |
 | Adjust the equalizer (overall level and bands) | ✅ Verified |
 | Return any of the above to the values of your first backup | ✅ Verified |
+| Full backup of the 1 MiB flash memory, made before the first change | ✅ Verified |
 | Prompt-tone volume, default volume and auto-off time | ❌ Not available: the speaker's firmware ignores them |
 
 [File formats](docs/formats.md) explains each item in detail.

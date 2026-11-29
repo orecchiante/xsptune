@@ -14,7 +14,7 @@ from . import device, edit, guide
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="xsptune", description=_(
-        "Backup, inspect and tune the Xiaomi Sound Pocket (MDZ-37-DB) speaker."))
+        "Customize the prompt tones, Bluetooth name and equalizer of the Xiaomi Sound Pocket (MDZ-37-DB) speaker."))
     p.add_argument("--version", action="version", version=f"xsptune {__version__}")
     p.add_argument("--device", help=_("workspace name (<flash_id>-<chip_key>) when several exist"))
     p.add_argument("--loader", help=_("path to br28loader.bin instead of downloading it"))

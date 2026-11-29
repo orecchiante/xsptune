@@ -2,24 +2,24 @@
 
 [![Checks](https://github.com/orecchiante/xsptune/actions/workflows/checks.yml/badge.svg)](https://github.com/orecchiante/xsptune/actions/workflows/checks.yml)
 [![Última versión](https://img.shields.io/github/v/release/orecchiante/xsptune)](https://github.com/orecchiante/xsptune/releases/latest)
-[![Licencia: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Licencia: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 
-Respalda y ajusta el parlante Bluetooth Xiaomi Sound Pocket (avisos, nombre y ecualizador).
+Personaliza los avisos, el nombre Bluetooth y el ecualizador del parlante Xiaomi Sound Pocket.
 
-[Read in English](README.md)
+[English](../../README.md) · [简体中文](README.zh.md) · [हिन्दी](README.hi.md) · **Español** · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md)
 
-![Captura de la pantalla Avisos de XSPtune: un sonido y un nivel para todos los avisos, y la lista de cada aviso con su sonido, su nivel y un botón para escucharlo.](docs/images/xsptune-tones-es.png)
+![Captura de la pantalla Avisos de XSPtune: un sonido y un nivel para todos los avisos, y la lista de cada aviso con su sonido, su nivel y un botón para escucharlo.](../images/xsptune-tones-es.png)
 
 XSPtune es una aplicación de escritorio y una herramienta de línea de comandos para el Xiaomi Sound Pocket
-(MDZ-37-DB). Hace un respaldo completo de la memoria del parlante y luego permite cambiar tres cosas guardadas
-en ella: los avisos (los sonidos breves que el parlante reproduce al encenderse, conectarse o quedarse con poca
-batería), el nombre Bluetooth y el ecualizador. Cada cambio se puede revertir a los valores de tu primer
-respaldo.
+(MDZ-37-DB). Cambia los avisos (los sonidos breves que el parlante reproduce al encenderse, conectarse o quedarse
+con poca batería), el nombre Bluetooth y el ecualizador. Estos ajustes se guardan en la memoria flash del
+parlante, así que antes del primer cambio XSPtune hace un respaldo completo, verifica cada escritura con él y
+puede devolver todo a esos valores.
 
 > [!WARNING]
 > XSPtune escribe en la memoria flash del parlante. Verifica cada paso y no cambia nada más que los avisos,
 > el nombre y el ecualizador, pero lo usas bajo tu responsabilidad. Lee primero
-> [Seguridad y recuperación](docs/safety.md) (en inglés). XSPtune no tiene relación con Xiaomi ni con JieLi.
+> [Seguridad y recuperación](../safety.md) (en inglés). XSPtune no tiene relación con Xiaomi ni con JieLi.
 
 ## Contenido
 
@@ -41,15 +41,15 @@ respaldo.
 
 | Función | Estado en el parlante de referencia |
 |---|---|
-| Respaldo completo de la memoria flash de 1 MiB | ✅ Verificado |
 | Bajar los avisos, uno por uno o todos, en pasos de 1,5 dB | ✅ Verificado (−12 y −18 dB) |
 | Reemplazar los avisos por un conjunto de sonidos: uno de los cuatro de XSPtune o uno propio | ✅ Verificado (conjunto Suave; los demás siguen los mismos pasos) |
 | Cambiar el nombre Bluetooth | ✅ Verificado |
 | Ajustar el ecualizador (nivel general y bandas) | ✅ Verificado |
 | Volver cualquiera de los anteriores a los valores de tu primer respaldo | ✅ Verificado |
+| Respaldo completo de la memoria flash de 1 MiB, hecho antes del primer cambio | ✅ Verificado |
 | Volumen de los avisos, volumen inicial y tiempo de apagado automático | ❌ No disponible: el firmware del parlante los ignora |
 
-[Formatos de archivo](docs/formats.md) (en inglés) explica cada elemento en detalle.
+[Formatos de archivo](../formats.md) (en inglés) explica cada elemento en detalle.
 
 ## Requisitos
 
@@ -63,7 +63,7 @@ También necesitas un cable USB-C **de datos** (algunos cables solo cargan) y, p
 
 - **macOS:** [libusb](https://libusb.info) (con [Homebrew](https://brew.sh): `brew install libusb`) y las
   herramientas de línea de comandos de Apple (`xcode-select --install`).
-- **Linux:** `libusb-1.0-0` y polkit (`pkexec`), o la [regla udev](docs/platforms.md) (en inglés).
+- **Linux:** `libusb-1.0-0` y polkit (`pkexec`), o la [regla udev](../platforms.md) (en inglés).
 - **Windows:** `libusb-1.0.dll` y el controlador WinUSB, instalado con [Zadig](https://zadig.akeo.ie).
 
 Para crear tus propios conjuntos de sonidos también hacen falta `ffmpeg` y `lame`. En la aplicación,
@@ -117,9 +117,9 @@ comandos y `xsptune-gui` la aplicación.
 Respaldar y escribir necesitan permisos de administrador solo para el pequeño ayudante USB de XSPtune. En macOS
 una ventana de Terminal pide tu contraseña, así que XSPtune nunca la ve; en Linux la pide el sistema. La
 aplicación, tus archivos y su registro quedan en tu cuenta de usuario.
-[Permisos de administrador](docs/platforms.md#administrator-rights) (en inglés) explica los detalles.
+[Permisos de administrador](../platforms.md#administrator-rights) (en inglés) explica los detalles.
 
-![Captura de la pantalla Ecualizador de XSPtune: una curva de respuesta en frecuencia sobre un deslizador de nivel general y diez deslizadores de banda.](docs/images/xsptune-equalizer-es.png)
+![Captura de la pantalla Ecualizador de XSPtune: una curva de respuesta en frecuencia sobre un deslizador de nivel general y diez deslizadores de banda.](../images/xsptune-equalizer-es.png)
 
 **Ayuda**, en la barra lateral, responde los problemas frecuentes.
 
@@ -175,7 +175,7 @@ de fuerte en él. Elige uno en **Avisos** o con `xsptune sounds soft`.
 
 También puedes crear tu propio conjunto a partir de una descripción o de tus propios archivos de audio, por tu
 cuenta o con un agente de IA. **Avisos → Conjuntos → Crear con IA…** copia instrucciones listas para usar, y
-`xsptune sets guide` muestra la guía completa ([Conjuntos propios](docs/custom-sets.md), en inglés). Los
+`xsptune sets guide` muestra la guía completa ([Conjuntos propios](../custom-sets.md), en inglés). Los
 conjuntos se crean en `~/Documents/XSPtune/Sets`, y XSPtune ofrece importar los nuevos que encuentra ahí. Antes
 de que un conjunto se pueda usar, XSPtune comprueba que cada aviso tenga exactamente el tamaño y el formato del
 archivo de fábrica que reemplaza.
@@ -193,7 +193,7 @@ xsptune language auto    # volver a seguir el idioma del sistema
 ```
 
 El inglés y el español los revisan los mantenedores. Las demás traducciones se redactaron con ayuda de IA; las
-correcciones de hablantes nativos son bienvenidas (ver [Contribuir](CONTRIBUTING.md), en inglés).
+correcciones de hablantes nativos son bienvenidas (ver [Contribuir](../../CONTRIBUTING.md), en inglés).
 
 ## Tus datos
 
@@ -206,7 +206,7 @@ dirección MAC. **No los compartas**, tampoco al informar un problema.
 El Sound Pocket usa el chip JieLi JL701N (BR28), y XSPtune trabaja con el chip, no con nada propio de Xiaomi.
 Otros parlantes con el mismo chip y la misma estructura de SDK podrían funcionar, pero solo el Sound Pocket está
 probado. XSPtune siempre hace primero un respaldo completo y se niega a escribir si no reconoce la estructura de
-la memoria o el firmware. [Otros dispositivos](docs/platforms.md#other-devices) (en inglés) tiene los detalles.
+la memoria o el firmware. [Otros dispositivos](../platforms.md#other-devices) (en inglés) tiene los detalles.
 
 ## Cómo funciona
 
@@ -214,20 +214,20 @@ En modo normal, el parlante ofrece por USB serie el protocolo de configuración 
 mantenimiento, ofrece un cargador USB que está en su ROM. XSPtune lee y escribe la memoria flash a través del
 cargador, así que cada escritura se verifica de inmediato. Los cambios se preparan sobre una copia descifrada de
 la memoria, se recalculan las sumas de verificación y solo se escriben los sectores de 4 KiB que cambian.
-[Protocolo](docs/protocol.md) y [Formatos de archivo](docs/formats.md) (en inglés) describen cada paso.
+[Protocolo](../protocol.md) y [Formatos de archivo](../formats.md) (en inglés) describen cada paso.
 
 ## Soporte
 
 - Problemas frecuentes: **Ayuda**, en la barra lateral de la aplicación.
 - Preguntas y errores: [issues de GitHub](https://github.com/orecchiante/xsptune/issues). Indica qué hiciste, tu
   sistema y la versión de XSPtune (aparece al pie de la barra lateral), pero nunca adjuntes tus respaldos.
-- Problemas de seguridad: ver la [política de seguridad](SECURITY.md) (en inglés).
+- Problemas de seguridad: ver la [política de seguridad](../../SECURITY.md) (en inglés).
 
 ## Contribuir
 
 Son bienvenidas las traducciones, las pruebas en Linux y Windows, y los informes de otros parlantes JL701N.
-[Contribuir](CONTRIBUTING.md) (en inglés) explica cómo ejecutar las pruebas y qué no adjuntar nunca a un
-informe; [AGENTS.md](AGENTS.md) describe el código y sus reglas de seguridad.
+[Contribuir](../../CONTRIBUTING.md) (en inglés) explica cómo ejecutar las pruebas y qué no adjuntar nunca a un
+informe; [AGENTS.md](../../AGENTS.md) describe el código y sus reglas de seguridad.
 
 ## Créditos
 
@@ -242,4 +242,4 @@ jl-uboot-tool en un commit fijo y se comprueba con SHA-256; no se distribuye con
 
 ## Licencia
 
-[MIT](LICENSE) © XSPtune contributors.
+[MIT](../../LICENSE) © XSPtune contributors.

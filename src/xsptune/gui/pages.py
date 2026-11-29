@@ -128,7 +128,7 @@ def db_text(db: float) -> str:
 # ===================================================================================== Home
 class HomePage(Page):
     def __init__(self, win):
-        super().__init__(win, _("Home"), _("Backup and tune your Xiaomi Sound Pocket."))
+        super().__init__(win, _("Home"), _("Customize the tones, name and equalizer of your Xiaomi Sound Pocket."))
 
         self.speaker = Card(_("Speaker"))
         self.speaker_state = QLabel()

@@ -616,7 +616,7 @@ class MainWindow(QMainWindow):
     def about(self) -> None:
         QMessageBox.about(self, _("About XSPtune"), "<h3>XSPtune {v}</h3><p>{a}</p><p>{b}</p><p>{c}</p>".format(
             v=__version__,
-            a=_("Backup, inspect and tune the Xiaomi Sound Pocket (MDZ-37-DB) speaker."),
+            a=_("Customize the prompt tones, Bluetooth name and equalizer of the Xiaomi Sound Pocket (MDZ-37-DB) speaker."),
             b=_("Free software under the MIT License. Not affiliated with Xiaomi or JieLi. "
                 "It writes to the speaker's memory: you use it at your own risk."),
             c=_("Your backups contain your Bluetooth pairings: keep them private.")))
