@@ -1,185 +1,241 @@
 # XSPtune
 
-**Backup, inspect and tune the Xiaomi Sound Pocket (MDZ-37-DB) Bluetooth speaker.** Turn down the
-painfully loud prompt tones or give them a new sound, rename the speaker, adjust its EQ, and return tones,
-name and EQ to the values of your first backup at any time. The command is `xsptune`.
+[![Checks](https://github.com/orecchiante/xsptune/actions/workflows/checks.yml/badge.svg)](https://github.com/orecchiante/xsptune/actions/workflows/checks.yml)
+[![Latest release](https://img.shields.io/github/v/release/orecchiante/xsptune)](https://github.com/orecchiante/xsptune/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-> [!NOTE]
-> **Other speakers.** The Sound Pocket is built on the JieLi JL701N (BR28) chip, and XSPtune talks
-> to the chip, not to anything Xiaomi-specific. Other JL701N/BR28 devices with the same SDK layout
-> may work too, but only the Sound Pocket has been tested. XSPtune always makes a full backup first
-> and refuses to write when the flash layout or firmware is not one it recognises. See
-> [Other devices](docs/platforms.md#other-devices).
-
-> [!WARNING]
-> This tool rewrites parts of your speaker's flash memory. It verifies every step and refuses to
-> touch anything but tones, settings and EQ, yet you use it at your own risk. Read
-> [docs/safety.md](docs/safety.md) first. Not affiliated with Xiaomi or JieLi.
+Back up and tune the Xiaomi Sound Pocket Bluetooth speaker (prompt tones, name, equalizer).
 
 [Leer en español](README.es.md)
 
-## What it can do
+![Screenshot of XSPtune's Tones screen: a sound and level for all prompt tones, and a list of each tone with its sound, level and a play button.](docs/images/xsptune-tones.png)
 
-| Feature | Status on the reference unit |
+XSPtune is a desktop app and a command-line tool for the Xiaomi Sound Pocket (MDZ-37-DB). It makes a full
+backup of the speaker's memory and then lets you change three things stored there: the prompt tones (the
+short sounds the speaker plays when it turns on, connects or runs low on battery), the Bluetooth name and
+the equalizer. Every change can be reverted to the values of your first backup.
+
+> [!WARNING]
+> XSPtune writes to the speaker's flash memory. It checks every step and changes nothing but prompt tones,
+> name and equalizer, but you use it at your own risk. Read [Safety and recovery](docs/safety.md) first.
+> XSPtune is not affiliated with Xiaomi or JieLi.
+
+## Contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Sound sets](#sound-sets)
+- [Languages](#languages)
+- [Your data](#your-data)
+- [Other speakers](#other-speakers)
+- [How it works](#how-it-works)
+- [Support](#support)
+- [Contributing](#contributing)
+- [Credits](#credits)
+- [License](#license)
+
+## Features
+
+| Feature | Status on the reference speaker |
 |---|---|
-| Full raw backup of the 1 MiB flash | ✅ verified |
-| Lower prompt tones (per tone, in 1.5 dB steps) | ✅ verified (−12 and −18 dB) |
-| Replace prompt tones with a sound set: XSPtune's own (Soft, Classic, Crystal, Minimal) or your own | ✅ verified (Soft); your own sets use the same write path |
-| Rename the Bluetooth speaker | ✅ verified |
-| Adjust EQ (global gain and bands) | ✅ verified |
-| Restore any of the above to the original | ✅ verified |
-| Tone volume / default volume / auto-off settings | ❌ ignored by this firmware (compiled out) |
+| Full backup of the 1 MiB flash memory | ✅ Verified |
+| Lower the prompt tones, each one or all, in 1.5 dB steps | ✅ Verified (−12 and −18 dB) |
+| Replace the prompt tones with a sound set: one of XSPtune's four or your own | ✅ Verified (Soft set; other sets use the same steps) |
+| Change the Bluetooth name | ✅ Verified |
+| Adjust the equalizer (overall level and bands) | ✅ Verified |
+| Return any of the above to the values of your first backup | ✅ Verified |
+| Prompt-tone volume, default volume and auto-off time | ❌ Not available: the speaker's firmware ignores them |
 
-See [docs/formats.md](docs/formats.md) for why, and what every byte means.
+[File formats](docs/formats.md) explains each item in detail.
 
-## Install
+## Requirements
 
-Download the launcher for your system from the [latest release](../../releases/latest):
+| System | Status |
+|---|---|
+| macOS 12 or later (Apple Silicon or Intel) | Tested with the speaker on Apple Silicon |
+| Linux | Automated tests only |
+| Windows 10 or 11 | Experimental; automated tests only |
 
-| System | File | Status |
-|---|---|---|
-| macOS (Apple Silicon or Intel) | `XSPtune-X.Y.Z-macOS.zip` → drag `XSPtune.app` to Applications | Tested (Apple Silicon) |
-| Linux | `XSPtune-X.Y.Z-Linux.tar.gz` → run `xsptune/xsptune-launcher.sh` | Untested |
-| Windows 10/11 | `XSPtune-X.Y.Z-Windows.zip` → run `XSPtune\XSPtune.cmd` | Experimental |
+You also need a USB-C **data** cable (some cables only charge) and, to back up and write:
 
-The launcher is a few KB: **XSPtune bundles no Python, Qt or libusb.** The first time you open it, a terminal
-window explains what it will do and, after you press Enter, installs from official sources:
-[uv](https://docs.astral.sh/uv/) (Astral's Python installer, only if missing), then Python 3.15, Qt and XSPtune
-with `uv tool install` (about 200 MB, once, into your user folder; no administrator password). Later starts
-open XSPtune directly. Linux gets an applications-menu entry and Windows a Start-menu shortcut.
+- **macOS:** [libusb](https://libusb.info) (through [Homebrew](https://brew.sh): `brew install libusb`) and
+  Apple's Command Line Tools (`xcode-select --install`).
+- **Linux:** `libusb-1.0-0` and polkit (`pkexec`), or the [udev rule](docs/platforms.md).
+- **Windows:** `libusb-1.0.dll` and the WinUSB driver, installed with [Zadig](https://zadig.akeo.ie).
 
-The launchers are not signed (that needs a paid Apple/Microsoft account), so the system warns the first time:
-* macOS: open `XSPtune.app`, then System Settings → Privacy & Security → **Open Anyway**.
-* Windows: SmartScreen → **More info** → **Run anyway**.
+Creating your own sound sets also needs `ffmpeg` and `lame`. In the app, **Help → Requirements…** checks all of
+these and opens the official install command or page for anything missing.
 
-Uninstall with `uv tool uninstall xsptune` and delete the launcher. Your backups in `~/.xsptune` stay; delete
-that folder too if you no longer need them (it holds your Bluetooth pairings).
+## Installation
 
-### What XSPtune needs from your system
+1. Download the file for your system from the [latest release](https://github.com/orecchiante/xsptune/releases/latest):
+   - macOS: `XSPtune-X.Y.Z-macOS.zip`. Unzip it and move **XSPtune.app** to Applications.
+   - Linux: `XSPtune-X.Y.Z-Linux.tar.gz`. Extract it and run `xsptune/xsptune-launcher.sh`.
+   - Windows: `XSPtune-X.Y.Z-Windows.zip`. Extract it and run `XSPtune\XSPtune.cmd`.
+2. Open it. The first time, a terminal window explains what it will install and waits for you to press Enter.
+   It then installs [uv](https://docs.astral.sh/uv/) (Astral's Python installer, if it is missing), Python, Qt
+   and XSPtune from their official sources, into your user folder and without administrator rights. This
+   downloads about 200 MB, once. Later starts open XSPtune directly.
 
-These are installed separately too, so they stay up to date. **Help → Requirements…** checks them, opens a
-terminal with the official install command, or links to the official page; it also opens by itself at
-start-up when something required is missing.
+The launchers are a few KB and contain no third-party software, so Python, Qt and libusb stay up to date.
+They are not signed, so the system warns the first time:
 
-* A USB-C data cable.
-* For backing up and writing (maintenance mode): **libusb** and administrator rights for XSPtune's small
-  USB helper (see [docs/platforms.md](docs/platforms.md#administrator-rights)). XSPtune itself never runs as root.
-  * macOS: `brew install libusb` ([Homebrew](https://brew.sh)) and Apple's Command Line Tools
-    (`xcode-select --install`), whose Python runs the helper. The first backup installs the helper in
-    `/Library/Application Support/XSPtune/usb-helper`; you type your password in Terminal through `sudo`.
-  * Linux: `libusb-1.0-0` and polkit (`pkexec`), or [the udev rule](docs/platforms.md) (no password needed).
-  * Windows: `libusb-1.0.dll` and the WinUSB driver for `4c4a:3442` (Zadig).
-* Only to create your own sound sets: `ffmpeg` and `lame`.
+- **macOS:** open XSPtune.app once, then choose System Settings → Privacy & Security → **Open Anyway**.
+- **Windows:** in the SmartScreen message, choose **More info** → **Run anyway**.
 
-### From source
+To uninstall, run `uv tool uninstall xsptune` and delete the launcher. Your backups remain in `~/.xsptune`.
 
-Python 3.11+ (tested with 3.11 and 3.15): `uv tool install '.[gui]'`, `pipx install '.[gui]'` or
-`pip install '.[gui]'` from a clone; `xsptune` is the command line and `xsptune-gui` the app.
+<details>
+<summary>Install from source</summary>
 
-## Graphical interface
-
-The launcher opens the app (from a source install: `xsptune gui` or `xsptune-gui`). It has the same features with a few extras: an equalizer with a live frequency-response curve, a
-▶ button to hear each prompt tone with the sound and level you picked before writing it, a list of
-prepared changes you can discard one by one, and a review screen that lists exactly what will be
-written. Tones → Sets ▾ → **Create with AI…** writes instructions for an AI agent to make a sound set
-for you (see below). For the backup and write steps only its USB helper needs administrator rights: on macOS a
-Terminal window opens where you type your password, so XSPtune never sees it; on Linux polkit asks. You can
-cancel until the password is accepted; once the speaker is open, the backup or write runs to its end, XSPtune
-comes back to the front and the Terminal window closes by itself a few seconds later. The app, your files and
-its log stay with your normal user.
-
-## Quick start
-
-Connect the speaker with a USB data cable and turn it on. Run `xsptune` at any time to see where you are
-and what to do next.
+With Python 3.11 or later (tested with 3.11 and 3.15), from a clone of this repository:
 
 ```sh
-xsptune backup                 # first time: full backup, kept as your factory reference
-xsptune show                   # tones, Bluetooth name and EQ
-xsptune tones -12              # every prompt tone 12 dB quieter than the original
-xsptune name "Kitchen speaker" # optional
-xsptune apply                  # shows the plan, asks for confirmation, writes and verifies
+uv tool install '.[gui]'
 ```
 
-`backup` and `apply` switch the speaker to maintenance mode by themselves and ask for your password (for the
-USB helper only; do not run `xsptune` itself with `sudo`).
-When they finish, unplug the cable, wait about 10 seconds and turn the speaker on with its power button. Changed your mind? `xsptune reset all`,
-then `xsptune apply`.
+`pipx install '.[gui]'` and `pip install '.[gui]'` also work. `xsptune` is the command-line tool and
+`xsptune-gui` the app.
 
-## Sound sets
+</details>
 
-The speaker's prompt tones can be replaced by a **sound set**. XSPtune ships four original sets (Soft,
-Classic, Crystal and Minimal), synthesised for this speaker and calibrated so every tone sounds equally
-loud through it. Pick one in Tones (or `xsptune sounds soft`), listen with ▶, then review and write.
+## Usage
 
-You can also make your own set, from a description or from your own audio, alone or with an AI agent
-(Codex, Claude Code…): `xsptune sets guide` prints the guide, and in the app Tones → Sets ▾ →
-**Create with AI…** copies ready-made instructions. Sets are made in `~/Documents/XSPtune/Sets`, and
-XSPtune offers new ones there for import. Every imported set is validated byte by byte before it can be
-used: each tone must match the size and format of the factory file it replaces. Making a set needs
-`lame` and `ffmpeg`; importing and using one does not. Credits for third-party material in a set (for
-example CC BY samples) are kept with it and shown in the app.
+### App
 
-Incoming-call and number tones use another format and cannot be replaced yet.
+1. Connect the speaker with a USB data cable and turn it on.
+2. On **Home**, choose **Make the first backup**. XSPtune keeps it as your factory reference.
+3. Change the prompt tones in **Tones**, the equalizer in **Equalizer** or the Bluetooth name in **Name**.
+   Nothing reaches the speaker yet; ▶ plays each prompt tone as it will sound.
+4. Choose **Review and write…**, check the list of changes and write them.
+5. Unplug the cable, wait about 10 seconds and turn the speaker on with its power button.
 
-## Commands
+Backing up and writing need administrator rights for XSPtune's small USB helper only. On macOS a Terminal
+window asks for your password, so XSPtune never sees it; on Linux the system asks. The app, your files and
+its log stay with your user account. [Administrator rights](docs/platforms.md#administrator-rights) explains
+the details.
+
+![Screenshot of XSPtune's Equalizer screen: a frequency-response curve above an overall level slider and ten band sliders.](docs/images/xsptune-equalizer.png)
+
+**Help** in the sidebar answers common problems.
+
+### Command line
+
+Run `xsptune` on its own to see the speaker's state and the next step.
+
+```sh
+xsptune backup                  # full backup; the first one is your factory reference
+xsptune show                    # current prompt tones, Bluetooth name and equalizer
+xsptune tones -12               # every prompt tone 12 dB below the original
+xsptune name "Kitchen speaker"  # new Bluetooth name
+xsptune apply                   # shows the changes, asks for confirmation, writes and verifies
+```
+
+`backup` and `apply` switch the speaker to maintenance mode (the mode used to read and write its memory) and
+ask for your password for the USB helper. Do not run `xsptune` itself with `sudo`. To undo every change, run
+`xsptune reset all` and then `xsptune apply`.
+
+<details>
+<summary>All commands</summary>
 
 | Command | Needs | Description |
 |---|---|---|
-| *(no command)* | — | Shows the speaker state, your backups and the next step |
-| `doctor` | — | Checks Python, libusb, permissions and the connection, and says how to fix problems |
-| `status` | speaker connected | Detects the speaker and prints firmware information |
-| `maintenance` | normal mode | Switches to the BR28 USB loader (`backup` and `apply` do it for you) |
-| `backup` | speaker connected, admin | Reads the whole flash; first backup is stored as `original.bin` |
-| `show [tones\|config\|eq] [--json]` | — | Shows the working image (pending changes if any) |
-| `tones DB [--only NAME…]` | — | Stages a level relative to the tone's sound at full level (≤ 0, multiple of 1.5) |
-| `sounds SOUND [--only NAME…]` | — | Stages a sound for the tones: `original` or a set (`xsptune sets list`); levels are kept |
-| `sets list\|guide\|folder` | — | Lists sound sets, prints the guide to make one, prints the sets folder |
-| `sets design RECIPE` / `sets convert --name N TONE=FILE…` | lame, ffmpeg | Makes a set from a recipe or from audio files |
-| `sets import [PATH]` / `sets remove KEY` | — | Imports a set (without a path: the new ones in the sets folder) / removes an imported set |
-| `name TEXT` | — | Stages a new Bluetooth name (1–31 bytes) |
-| `eq {main,eq2,post} [--global DB] [--band N:DB]` | — | Stages EQ changes |
-| `reset {all,tones,name,eq}` | — | Stages a return to the original |
-| `plan` | — | Lists pending changes, sectors and CRC status |
-| `apply [--yes]` | speaker connected, admin | Shows the plan, asks for confirmation, writes and verifies (`--yes` skips the question) |
-| `discard` | — | Drops pending changes |
-| `gui` | `[gui]` extra | Opens the graphical interface |
+| *(no command)* | — | Shows the speaker's state, your backups and the next step |
+| `doctor` | — | Checks Python, libusb, permissions and the connection, and explains how to fix problems |
+| `status` | Speaker connected | Detects the speaker and shows firmware information |
+| `maintenance` | Normal mode | Switches to the USB loader (`backup` and `apply` do this themselves) |
+| `backup` | Speaker connected, password | Reads the whole flash memory; the first backup is stored as `original.bin` |
+| `show [tones\|config\|eq] [--json]` | — | Shows the current values, including pending changes |
+| `tones DB [--only NAME…]` | — | Sets a level relative to the full level (≤ 0, a multiple of 1.5) |
+| `sounds SOUND [--only NAME…]` | — | Sets a sound: `original` or a sound set (`xsptune sets list`); levels are kept |
+| `sets list\|guide\|folder` | — | Lists sound sets, shows the guide to make one, shows the sets folder |
+| `sets design RECIPE` / `sets convert --name N TONE=FILE…` | lame, ffmpeg | Makes a sound set from a recipe or from audio files |
+| `sets import [PATH]` / `sets remove KEY` | — | Imports a sound set (without a path: the new ones in the sets folder) or removes one |
+| `name TEXT` | — | Sets a new Bluetooth name (1–31 bytes) |
+| `eq {main,eq2,post} [--global DB] [--band N:DB]` | — | Sets equalizer values |
+| `reset {all,tones,name,eq}` | — | Returns values to the factory reference |
+| `plan` | — | Lists pending changes, the sectors to write and checksum status |
+| `apply [--yes]` | Speaker connected, password | Shows the plan, asks for confirmation, writes and verifies (`--yes` skips the question) |
+| `discard` | — | Discards pending changes |
+| `gui` | GUI installed | Opens the app |
 | `language [CODE\|auto]` | — | Shows or sets the language |
-| `adopt-original FILE` | — | Uses an older full backup as the factory reference (if you modified the speaker before using xsptune) |
+| `adopt-original FILE` | — | Uses an older full backup as the factory reference |
 
-### Language
+</details>
 
-XSPtune follows your system language and ships in the ten most-spoken languages: English, 中文 (简体),
-हिन्दी, Español, العربية, Français, বাংলা, Português, Русский and Bahasa Indonesia.
+## Sound sets
+
+A sound set replaces the speaker's prompt tones. XSPtune includes four original sets (Soft, Classic, Crystal
+and Minimal), synthesized for this speaker and calibrated so that every tone sounds equally loud through it.
+Choose one in **Tones** or with `xsptune sounds soft`.
+
+You can also make your own set from a description or from your own audio files, by yourself or with an AI
+agent. **Tones → Sets → Create with AI…** copies ready-made instructions, and `xsptune sets guide` shows the
+full guide ([Custom sound sets](docs/custom-sets.md)). Sets are created in `~/Documents/XSPtune/Sets`, and
+XSPtune offers to import the new ones it finds there. Before a set can be used, XSPtune checks that each tone
+has the exact size and format of the factory file it replaces.
+
+The incoming-call and number tones use another format and cannot be replaced yet.
+
+## Languages
+
+XSPtune follows the system language and is available in English, 中文 (简体), हिन्दी, Español, العربية,
+Français, বাংলা, Português, Русский and Bahasa Indonesia.
 
 ```sh
-xsptune language            # show the current language and the available ones
-xsptune language fr         # use French from now on
-xsptune language auto       # follow the system again
-xsptune --lang es show      # Spanish for this command only
+xsptune language fr      # use French from now on
+xsptune language auto    # follow the system language again
 ```
 
-English and Spanish are reviewed by the maintainers; the other catalogs were drafted with AI help and
-corrections from native speakers are very welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+English and Spanish are reviewed by the maintainers. The other translations were drafted with the help of AI;
+corrections from native speakers are welcome (see [Contributing](CONTRIBUTING.md)).
 
-Your data lives in `~/.xsptune/<flash-id>-<chip-key>/` (override with `XSPTUNE_HOME`). It contains
-vendor firmware and personal data (pairings, MAC address): **never share these files.**
+## Your data
+
+Backups and settings are stored in `~/.xsptune/` (another folder can be set with `XSPTUNE_HOME`). Backups
+contain the manufacturer's firmware and personal data such as Bluetooth pairings and the MAC address.
+**Do not share them**, including when you report a problem.
+
+## Other speakers
+
+The Sound Pocket uses the JieLi JL701N (BR28) chip, and XSPtune works with the chip, not with anything
+specific to Xiaomi. Other speakers with the same chip and SDK layout may work, but only the Sound Pocket has
+been tested. XSPtune always makes a full backup first and refuses to write when it does not recognize the
+memory layout or the firmware. [Other devices](docs/platforms.md#other-devices) has the details.
 
 ## How it works
 
-The speaker exposes JieLi's configuration protocol over USB serial in normal mode, and a ROM USB
-loader in maintenance mode. XSPtune reads and writes the flash through the loader, so every write is
-verified immediately. Edits are computed offline on a decrypted copy of the image, CRCs are
-recomputed, and only the 4 KiB sectors that differ are written. Details:
-[docs/protocol.md](docs/protocol.md) · [docs/formats.md](docs/formats.md) · [AGENTS.md](AGENTS.md).
+In normal mode the speaker exposes JieLi's configuration protocol over USB serial; in maintenance mode it
+exposes a USB loader in its ROM. XSPtune reads and writes the flash memory through the loader, so every write
+is verified immediately. Changes are prepared on a decrypted copy of the memory, checksums are recalculated,
+and only the 4 KiB sectors that differ are written. [Protocol](docs/protocol.md) and
+[File formats](docs/formats.md) describe each step.
+
+## Support
+
+- Common problems: **Help** in the app's sidebar.
+- Questions and bug reports: [GitHub issues](https://github.com/orecchiante/xsptune/issues). Include what you did,
+  your system and XSPtune's version (shown at the bottom of the sidebar), but never your backups.
+- Security issues: see [Security policy](SECURITY.md).
+
+## Contributing
+
+Translations, testing on Linux and Windows, and reports from other JL701N speakers are welcome.
+[Contributing](CONTRIBUTING.md) explains how to run the tests and what never to attach to a report;
+[AGENTS.md](AGENTS.md) maps the code and its safety rules.
 
 ## Credits
 
-* [kagaimiq/jl-uboot-tool](https://github.com/kagaimiq/jl-uboot-tool) and
-  [kagaimiq/jielie](https://kagaimiq.github.io/jielie/) for the loader protocol and chip documentation.
-* JieLi's public JL701N SDK for the file formats.
-* XSPtune's own sound sets are synthesised from scratch by `tools/tone_sets.py` (no samples, no factory
-  audio); the speaker's factory tones are never included.
+- [kagaimiq/jl-uboot-tool](https://github.com/kagaimiq/jl-uboot-tool) and
+  [kagaimiq/jielie](https://kagaimiq.github.io/jielie/), for the loader protocol and the chip documentation.
+- JieLi's public JL701N SDK, for the file formats.
 
-The JieLi loader binary is downloaded from jl-uboot-tool at a pinned commit and checked by SHA-256;
-it is not distributed with XSPtune. Licensed under the [MIT License](LICENSE).
+XSPtune's sound sets are synthesized from scratch by `tools/tone_sets.py`; they contain no samples and no
+factory audio. The speaker's factory tones are never included. JieLi's loader is downloaded from
+jl-uboot-tool at a fixed commit and checked by SHA-256; it is not distributed with XSPtune.
+
+## License
+
+[MIT](LICENSE) © XSPtune contributors.
