@@ -9,6 +9,11 @@
 * **Requirements window** (Help → Requirements…, and at start-up when something required is missing): checks
   libusb, Apple's Command Line Tools, polkit, the WinUSB driver and ffmpeg/lame, and runs the official install
   command in a visible terminal or opens the official page.
+* **Help section** in the sidebar (also Help → XSPtune Help, ⌘?): answers to common problems by topic, with
+  collapsible questions, numbered steps, only this system's instructions and the related action as a button.
+* **Interface**: sidebar icons; the version at the foot of the sidebar; one slider design everywhere; on macOS
+  the current system look with any Python build (uv's Python makes AppKit use its older look otherwise).
+* **Translations** complete in all nine languages.
 * **macOS password window**: XSPtune comes back to the front once the password is accepted, and the Terminal
   window closes by itself a few seconds after it finishes.
 * **Security: administrator rights only for a USB helper.** XSPtune no longer runs the CLI (or a temporary

@@ -83,7 +83,7 @@ def check_tracked():
 
 def check_archive(path):
     ok = True
-    if path.suffix == ".whl":
+    if path.suffix in (".whl", ".zip"):              # wheels and the launcher zips
         with zipfile.ZipFile(path) as archive:
             for member in archive.infolist():
                 if not check(member.filename, lambda: archive.read(member)):
