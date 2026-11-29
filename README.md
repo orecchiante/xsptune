@@ -44,7 +44,7 @@ Download the launcher for your system from the [latest release](../../releases/l
 
 The launcher is a few KB: **XSPtune bundles no Python, Qt or libusb.** The first time you open it, a terminal
 window explains what it will do and, after you press Enter, installs from official sources:
-[uv](https://docs.astral.sh/uv/) (Astral's Python installer, only if missing), then Python 3.13, Qt and XSPtune
+[uv](https://docs.astral.sh/uv/) (Astral's Python installer, only if missing), then Python 3.15, Qt and XSPtune
 with `uv tool install` (about 200 MB, once, into your user folder; no administrator password). Later starts
 open XSPtune directly. Linux gets an applications-menu entry and Windows a Start-menu shortcut.
 
@@ -73,7 +73,7 @@ start-up when something required is missing.
 
 ### From source
 
-Python 3.11+ (tested with 3.11, 3.13 and 3.15): `uv tool install '.[gui]'`, `pipx install '.[gui]'` or
+Python 3.11+ (tested with 3.11 and 3.15): `uv tool install '.[gui]'`, `pipx install '.[gui]'` or
 `pip install '.[gui]'` from a clone; `xsptune` is the command line and `xsptune-gui` the app.
 
 ## Graphical interface

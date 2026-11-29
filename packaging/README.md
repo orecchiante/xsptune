@@ -27,7 +27,7 @@ The icon is an original drawing of a generic portable speaker with a gear; it ca
 It writes the wheel, `XSPtune-X.Y.Z-macOS.zip`, `-Linux.tar.gz`, `-Windows.zip` and `SHA256SUMS`. Attach all
 of them to the GitHub release `vX.Y.Z`: the launchers install `xsptune[gui]` from that release's wheel. They
 bundle no Python, Qt or libusb; on first start `install.sh` (macOS, Linux) or `XSPtune.cmd` (Windows) installs
-uv with Astral's official installer if needed and then runs `uv tool install --python 3.13`, showing every step.
+uv with Astral's official installer if needed and then runs `uv tool install --python 3.15`, showing every step.
 
 To try a launcher before the release exists, point it at a local wheel:
 `--source "xsptune[gui] @ file:///path/to/xsptune-X.Y.Z-py3-none-any.whl"`.

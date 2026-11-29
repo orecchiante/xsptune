@@ -10,7 +10,7 @@
 #        install.sh --desktop ICON         (Linux: add a menu entry with ICON, then start XSPtune)
 set -u
 SOURCE="${XSPTUNE_SOURCE:-@SOURCE@}"
-PYTHON_VERSION="3.13"
+PYTHON_VERSION="3.15"
 UV_INSTALLER="https://astral.sh/uv/install.sh"
 export PATH="$HOME/.local/bin:$PATH"
 mode="${1:-}"

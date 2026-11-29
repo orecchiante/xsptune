@@ -18,7 +18,7 @@ echo   XSPtune @VERSION@ - first start
 echo.
 echo   XSPtune is not installed yet. This window installs it from official sources:
 echo     1. uv, the Python installer from astral.sh (only if it is missing);
-echo     2. Python 3.13, Qt and XSPtune, downloaded by uv (about 200 MB, only this once).
+echo     2. Python 3.15, Qt and XSPtune, downloaded by uv (about 200 MB, only this once).
 echo   Everything goes into your user folder. No administrator rights are needed.
 echo.
 echo   Press any key to continue, or close this window to cancel.
@@ -33,8 +33,8 @@ if errorlevel 1 (
 )
 
 echo.
-echo   ^> uv tool install --python 3.13 "%SOURCE%"
-uv tool install --force --python 3.13 "%SOURCE%"
+echo   ^> uv tool install --python 3.15 "%SOURCE%"
+uv tool install --force --python 3.15 "%SOURCE%"
 if errorlevel 1 goto fail
 if not exist "%BIN%\xsptune-gui.exe" goto fail
 

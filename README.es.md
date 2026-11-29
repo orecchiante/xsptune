@@ -40,7 +40,7 @@ Descarga el lanzador para tu sistema desde la [última versión](../../releases/
 
 El lanzador pesa unos pocos KB: **XSPtune no incluye Python, Qt ni libusb.** La primera vez que lo abres,
 una ventana de terminal explica qué va a hacer y, cuando presionas Enter, instala desde fuentes oficiales:
-[uv](https://docs.astral.sh/uv/) (el instalador de Python de Astral, solo si falta) y luego Python 3.13, Qt y
+[uv](https://docs.astral.sh/uv/) (el instalador de Python de Astral, solo si falta) y luego Python 3.15, Qt y
 XSPtune con `uv tool install` (unos 200 MB, una sola vez, en tu carpeta de usuario; sin contraseña de
 administrador). Las siguientes veces abre XSPtune directo. En Linux queda en el menú de aplicaciones y en
 Windows en el menú Inicio.
