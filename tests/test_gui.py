@@ -417,6 +417,7 @@ class Runner(unittest.TestCase):
         self.assertTrue(res["first"] and res["accepted"])
         self.assertTrue(any(e["stage"] == "read" for e in events))
 
+    @unittest.skipIf(sys.platform == "win32", "the USB helper is used on macOS and Linux only")
     def test_helper_connects_and_cannot_be_cancelled_afterwards(self):
         run = self.helper_run()
         connected = []
@@ -430,6 +431,7 @@ class Runner(unittest.TestCase):
         self.assertIn("USB helper connected", log)
         self.assertTrue(self.port.closed)
 
+    @unittest.skipIf(sys.platform == "win32", "the USB helper is used on macOS and Linux only")
     def test_cancel_before_the_password_runs_nothing(self):
         run = self.helper_run()
         result = self.wait(run)
@@ -444,6 +446,7 @@ class Runner(unittest.TestCase):
         self.assertTrue(self.helper_error)
         self.assertEqual(self.port.log, [])
 
+    @unittest.skipIf(sys.platform == "win32", "the USB helper is used on macOS and Linux only")
     def test_authorization_that_fails_is_not_a_cancel(self):
         run = self.helper_run()
         result = self.wait(run)
@@ -453,6 +456,7 @@ class Runner(unittest.TestCase):
         status, res, log = self.spin(result)
         self.assertEqual(status, "not_authorized")
 
+    @unittest.skipIf(sys.platform == "win32", "the USB helper is used on macOS and Linux only")
     def test_interrupted_write_is_reported_as_such(self):
         from xsptune import tones
         dev = self.operations.backup(self.port).device

@@ -10,6 +10,8 @@ import fixtures  # noqa: E402
 from xsptune import cfgtool, crypto, effects, tones  # noqa: E402
 from xsptune.image import FlashImage, changed_sectors  # noqa: E402
 from xsptune.transport.uboot import CommandFilter, Refused, _cdb, ERASE_SECTOR, WRITE_FLASH, WRITE_MEMORY  # noqa: E402
+POSIX = unittest.skipIf(os.name == "nt", "POSIX file permissions (not used on Windows)")
+
 
 
 class Crypto(unittest.TestCase):
@@ -310,6 +312,7 @@ class UserSets(unittest.TestCase):
             if old is not None:
                 os.environ["XSPTUNE_SETS"] = old
 
+    @POSIX
     def test_imported_sets_are_private(self):
         import stat
         key = self.ts.install(self.folder(self.files()))

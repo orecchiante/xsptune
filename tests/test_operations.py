@@ -11,6 +11,8 @@ from fake_loader import Disconnected, FakeLoader  # noqa: E402
 from xsptune import cfgtool, operations, tones  # noqa: E402
 from xsptune.image import changed_sectors  # noqa: E402
 from xsptune.transport.uboot import Refused  # noqa: E402
+POSIX = unittest.skipIf(os.name == "nt", "POSIX file permissions (not used on Windows)")
+
 
 
 class Base(unittest.TestCase):
@@ -347,12 +349,14 @@ class BackupIntegrity(Base):
         self.assertEqual(cm.exception.code, "unstable_backup")
         self.assertEqual(sorted(p.name for p in (self.dev.path / "backups").iterdir()), before)
 
+    @POSIX
     def test_files_are_private(self):
         import stat
         self.assertEqual(stat.S_IMODE(os.stat(self.dev.path).st_mode), 0o700)
         for p in [*self.dev.path.glob("*.bin"), *self.dev.path.glob("backups/*.bin"), self.dev.path / "device.json"]:
             self.assertEqual(stat.S_IMODE(os.stat(p).st_mode), 0o600, p)
 
+    @POSIX
     def test_existing_workspace_is_tightened_and_links_refused(self):
         import stat
         from xsptune.workspace import Device
@@ -401,6 +405,7 @@ class Loaderblob(unittest.TestCase):
                     loaderblob.get(__import__("pathlib").Path(tmp))
             self.assertFalse(os.path.exists(os.path.join(tmp, "br28loader.bin")))
 
+    @POSIX
     def test_foreign_cache_is_replaced(self):
         """A cached loader that is not this user's own file (left by an older version run as root, or a
         link) is never read: it is removed and the verified loader fetched again."""

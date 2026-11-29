@@ -34,9 +34,11 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Check tracked files
         run: python .github/check_public_files.py --tracked
-      - name: Install audio test tools
+      - name: Install audio test tools and Qt's system libraries
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg lame
+        run: >-
+          sudo apt-get update && sudo apt-get install -y ffmpeg lame
+          libegl1 libgl1 libxkbcommon0 libfontconfig1 libglib2.0-0 libdbus-1-3
       - name: Install build tools
         run: python -m pip install build==1.6.1 pip-audit==2.10.1 'setuptools>=84.2.1'
       - name: Build and check package contents
@@ -52,4 +54,7 @@ jobs:
       - name: Build the launchers
         run: python tools/build_launchers.py --repo "$GITHUB_REPOSITORY" --out launchers
       - name: Audit Python dependencies
-        run: python -m pip_audit --local --strict --progress-spinner off
+        # every installed package except xsptune itself, which is not on PyPI
+        run: |
+          python -m pip freeze --exclude xsptune > audit-requirements.txt
+          python -m pip_audit -r audit-requirements.txt --strict --no-deps --disable-pip --progress-spinner off

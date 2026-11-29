@@ -157,7 +157,9 @@ class Server(unittest.TestCase):
 
 class Install(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        # the install check refuses world-writable ancestors such as Linux's /tmp: use the home folder there
+        base = os.path.expanduser("~") if os.stat(tempfile.gettempdir()).st_mode & 0o002 else None
+        self.tmp = Path(tempfile.mkdtemp(dir=base, prefix=".xsptune-test-"))
         os.chmod(self.tmp, 0o700)
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.libusb = self.tmp / "libusb-src.dylib"

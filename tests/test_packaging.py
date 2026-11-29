@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "tools" / "build_launchers.py"
 LAUNCHERS = ROOT / "packaging" / "launchers"
 BASH = unittest.skipUnless(os.path.exists("/bin/bash"), "needs bash")
+POSIX = unittest.skipIf(os.name == "nt", "POSIX file permissions (not used on Windows)")
+
 
 
 @unittest.skipUnless(BUILD.exists() and LAUNCHERS.exists(), "source checkout only")
@@ -127,6 +129,7 @@ class Requirements(unittest.TestCase):
         self.assertTrue(text.rstrip().endswith("read -r _"))
         subprocess.run(["/bin/bash", "-n"], input=text.encode(), check=True)
 
+    @POSIX
     def test_run_in_terminal_on_macos_opens_terminal(self):
         calls = []
         with mock.patch.object(self.requirements.sys, "platform", "darwin"), \
