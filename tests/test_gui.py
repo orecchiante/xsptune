@@ -319,6 +319,25 @@ class HelpSection(unittest.TestCase):
         self.assertEqual(dark_side(disclosure_icon(b, False)), "right")    # mirrored: points left
 
 
+class SidebarIcons(unittest.TestCase):
+    def test_every_item_has_an_icon_that_follows_the_selection(self):
+        from unittest import mock
+
+        from PySide6.QtGui import QIcon
+        from xsptune.gui import app as gui_app
+        QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"XSPTUNE_HOME": tmp}):
+            w = gui_app.MainWindow(poll=False)
+            self.assertEqual(len(w.NAV_ICONS), w.nav.count())
+            for row in range(w.nav.count()):
+                icon = w.nav.item(row).icon()
+                self.assertFalse(icon.isNull())
+                normal = icon.pixmap(16, 16, QIcon.Normal).toImage()
+                selected = icon.pixmap(16, 16, QIcon.Selected).toImage()
+                self.assertNotEqual(normal, selected)                  # white (or text colour) when selected
+            w.close()
+
+
 class Runner(unittest.TestCase):
     """DeviceRun: the operation runs in the GUI process; only the (fake) helper is "privileged"."""
 

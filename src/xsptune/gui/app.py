@@ -137,6 +137,7 @@ def watch_color_scheme(app) -> None:
                 win._publish_now(None)     # rebuild items drawn with palette colours (play icons, file names)
             if win is not None:
                 win.operation.restyle()
+                win.update_nav_icons()
             for w in app.topLevelWidgets():
                 w.update()
     hints = app.styleHints()
@@ -192,6 +193,8 @@ class MainWindow(QMainWindow):
         self.operation.go.clicked.connect(lambda: self.run_device("apply"))
         self.nav = QListWidget(objectName="nav")
         self.nav.addItems([_("Home"), _("Tones"), _("Equalizer"), _("Name"), _("Help")])
+        self.nav.setIconSize(QSize(16, 16))
+        self.update_nav_icons()
         self.nav.setFixedWidth(190)
         self.stack = QStackedWidget()
         for p in self.pages:
@@ -606,6 +609,24 @@ class MainWindow(QMainWindow):
         reqs = requirements.check()
         if requirements.missing_required(reqs):
             self.show_requirements(reqs)
+
+    NAV_ICONS = ("nav-home", "nav-tones", "nav-equalizer", "nav-name", "nav-help")
+
+    def update_nav_icons(self) -> None:
+        """Sidebar icons in the accent colour (Apple HIG, Sidebars); on the selected item, white on the accent
+        background, or the text colour on the grey background of an inactive window."""
+        from PySide6.QtGui import QPalette
+
+        from .colors import svg_icon
+        pal = self.nav.palette()
+        selected = "#ffffff" if self.isActiveWindow() else pal.color(QPalette.WindowText)
+        for row, name in enumerate(self.NAV_ICONS):
+            self.nav.item(row).setIcon(svg_icon(name, accent(pal), selected))
+
+    def changeEvent(self, event) -> None:
+        super().changeEvent(event)
+        if event.type() == event.Type.ActivationChange and hasattr(self, "nav"):
+            self.update_nav_icons()
 
     def closeEvent(self, event) -> None:
         if self.busy and self.stack.currentWidget() is self.operation:

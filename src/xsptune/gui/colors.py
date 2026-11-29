@@ -30,3 +30,25 @@ def status_color(kind: str, dark: bool) -> str:
 
 def status_for(widget, kind: str) -> QColor:
     return QColor(status_color(kind, is_dark(widget.palette())))
+
+
+def svg_icon(name: str, color, selected=None, size: int = 16):
+    """One of XSPtune's own line icons (``gui/resources/<name>.svg``, drawn in black) in ``color``, plus an
+    optional colour for the selected state. Rendered at 3x for Retina screens."""
+    from importlib import resources
+
+    from PySide6.QtCore import QByteArray, Qt
+    from PySide6.QtGui import QIcon, QPainter, QPixmap
+    from PySide6.QtSvg import QSvgRenderer
+    source = resources.files("xsptune.gui").joinpath("resources", f"{name}.svg").read_text(encoding="utf-8")
+    icon = QIcon()
+    for mode, c in ((QIcon.Normal, color), (QIcon.Selected, selected or color)):
+        ratio = 3
+        pix = QPixmap(size * ratio, size * ratio)
+        pix.fill(Qt.transparent)
+        painter = QPainter(pix)
+        QSvgRenderer(QByteArray(source.replace("#000000", QColor(c).name()).encode())).render(painter)
+        painter.end()
+        pix.setDevicePixelRatio(ratio)
+        icon.addPixmap(pix, mode)
+    return icon
