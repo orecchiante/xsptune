@@ -347,7 +347,9 @@ class Runner(unittest.TestCase):
                 self.mock.patch.object(self.privileged, "find_python", lambda: sys.executable), \
                 self.mock.patch.object(self.privileged, "installed", lambda python: True), \
                 self.mock.patch.object(self.privileged, "SUDO", str(fake_sudo)), \
-                self.mock.patch.object(self.runner.DeviceRun, "OPEN", str(fake_open)):
+                self.mock.patch.object(self.runner.DeviceRun, "OPEN", str(fake_open)), \
+                self.mock.patch.object(self.runner.DeviceRun, "CLOSE_AFTER", 1), \
+                self.mock.patch.object(self.privileged, "OSASCRIPT", "/usr/bin/true"):
             if sys.platform != "darwin":
                 self.skipTest("the Terminal window is used on macOS")
             run = self.runner.DeviceRun("backup")

@@ -37,6 +37,23 @@ PYTHONS = {"darwin": ["/Library/Developer/CommandLineTools/usr/bin/python3",
            "linux": ["/usr/bin/python3"]}
 SAFE_PATH = "PATH=/usr/bin:/bin:/usr/sbin:/sbin"
 SUDO = "/usr/bin/sudo"
+OSASCRIPT = "/usr/bin/osascript"
+
+
+def bring_to_front(pid: int | None = None) -> None:
+    """macOS: bring this app (or ``pid``) back in front of the Terminal window that asked for the password.
+    It calls NSRunningApplication through JavaScript for Automation: no Apple Events to other apps, no
+    Automation or Accessibility permission. Best effort; does nothing elsewhere or on failure."""
+    if sys.platform != "darwin":
+        return
+    script = ('ObjC.import("AppKit"); var a = $.NSRunningApplication.runningApplicationWithProcessIdentifier('
+              f'{int(pid or os.getpid())}); if (a) a.activateWithOptions(2);')
+    try:
+        proc = subprocess.Popen([OSASCRIPT, "-l", "JavaScript", "-e", script], stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        threading.Thread(target=proc.wait, daemon=True).start()
+    except OSError:
+        pass
 
 
 class HelperUnavailable(RuntimeError):
@@ -347,13 +364,29 @@ class Launch:
     def sudo_command(self, prompt: str, interactive: bool = True) -> list[str]:
         return [SUDO, *([] if interactive else ["-n"]), "-p", prompt, *self.root_command]
 
-    def terminal_script(self, intro: list[str], prompt: str, done: str, exit_file: Path) -> str:
-        """The script the macOS Terminal window runs: explain, run sudo, record its exit code (as the user)."""
+    def terminal_script(self, intro: list[str], prompt: str, done: str, exit_file: Path,
+                        countdown: list[str] = ()) -> str:
+        """The script the macOS Terminal window runs: explain, run sudo, record its exit code (as the user).
+
+        With ``countdown`` (one text per second, e.g. "closes in 5 s…" … "1 s…"), the window then closes
+        itself: a detached ``osascript`` asks Terminal to close the window showing this script's terminal.
+        A script controlling its own app needs no Automation permission. Nothing runs as root here."""
         q = shlex.quote
-        lines = ["#!/bin/bash", "clear", "printf '\\n'"]
+        lines = ["#!/bin/bash", "clear", "own_tty=$(tty 2>/dev/null) || own_tty=", "printf '\\n'"]
         lines += [f"printf '  %s\\n' {q(text)}" for text in intro]
         lines += ["printf '\\n'", " ".join(map(q, self.sudo_command(prompt))), "code=$?",
                   f"echo $code > {q(str(exit_file))}", f"printf '\\n  %s\\n\\n' {q(done)}"]
+        if countdown:
+            for text in countdown:
+                lines.append(f"printf '\\r  %s ' {q(text)}; sleep 1")
+            close = ["on run argv", "delay 0.5", "tell application \"Terminal\"",
+                     "repeat with w in windows", "try",
+                     "if tty of tab 1 of w is (item 1 of argv) then", "close w", "exit repeat", "end if",
+                     "end try", "end repeat", "end tell", "end run"]
+            args = " ".join(f"-e {q(line)}" for line in close)
+            lines += ["printf '\\n'",
+                      f'case "$own_tty" in /dev/*) nohup {q(OSASCRIPT)} {args} "$own_tty" '
+                      ">/dev/null 2>&1 </dev/null & ;; esac", "exit 0"]
         return "\n".join(lines) + "\n"
 
 

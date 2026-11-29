@@ -409,6 +409,14 @@ class Commands(unittest.TestCase):
                 self.assertNotIn(bad, script)
             text = launch.terminal_script(["intro"], "Password: ", "done", launch.link.dir / "exit_code")
             self.assertIn("echo $code >", text)
+            self.assertNotIn("osascript", text)                       # no countdown: the window stays
+            text = launch.terminal_script(["intro"], "Password: ", "done", launch.link.dir / "exit_code",
+                                          ["closes in 2 s", "closes in 1 s"])
+            self.assertEqual(text.count("sleep 1"), 2)
+            self.assertIn(privileged.OSASCRIPT, text)
+            self.assertIn('"$own_tty"', text)
+            self.assertLess(text.index(privileged.SUDO), text.index("closes in 2 s"))
+            self.assertNotIn("System Events", text)
         finally:
             launch.link.close()
 

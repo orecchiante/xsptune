@@ -8,7 +8,8 @@ Where raw USB needs root, only :mod:`xsptune.usbhelper` is started with administ
   it). ``osascript … with administrator privileges`` is not used: its helper runs outside the user's
   session, where macOS refuses to let libusb capture the device (``LIBUSB_ERROR_OTHER``). The Terminal
   script records sudo's exit code in XSPtune's private folder, so a refused or abandoned password ends
-  the wait;
+  the wait. XSPtune comes back to the front once the helper connects and again at the end; the Terminal
+  window counts down a few seconds after sudo returns and then closes itself;
 * Linux: ``pkexec`` (polkit), unless ``XSPTUNE_NO_SUDO`` is set (udev rule installed);
 * Windows, Linux with the udev rule, or already root: the loader is opened directly.
 
@@ -47,6 +48,7 @@ class DeviceRun(QObject):
     connected = Signal()
     finished = Signal(str, dict, str)
     OPEN = "/usr/bin/open"                               # replaced in tests
+    CLOSE_AFTER = 5             # seconds the Terminal window stays readable before closing itself
 
     def __init__(self, kind: str, device: str | None = None, parent=None):
         super().__init__(parent)
@@ -85,8 +87,10 @@ class DeviceRun(QObject):
                 [_("XSPtune needs administrator rights to communicate with the speaker over USB."),
                  _("Only its small USB helper runs with them; your files stay with your account."),
                  _("Type your Mac password here (nothing is shown while you type). XSPtune never sees it.")],
-                _("Password:") + " ", _("Done. You can close this window and go back to XSPtune."),
-                self.exit_file), encoding="utf-8")
+                _("Password:") + " ", _("Done. You can go back to XSPtune."),
+                self.exit_file,
+                [_("This window closes in {n} s…").format(n=n) for n in range(self.CLOSE_AFTER, 0, -1)]),
+                encoding="utf-8")
             script.chmod(0o700)
             self.waiting_terminal = True
             if QProcess.execute(self.OPEN, ["-a", "Terminal", str(script)]) != 0:
@@ -129,6 +133,7 @@ class DeviceRun(QObject):
             from ..transport.uboot import Loader
             port = Loader(blob, loaderblob.SHA256)
         self.state = "running"
+        self._front()
         self.connected.emit()
         try:
             return "ok", self._operate(port)
@@ -177,8 +182,14 @@ class DeviceRun(QObject):
         self.note("".join(traceback.format_exception_only(type(exc), exc)).strip())
         self._end("error", {"message": message, "code": getattr(exc, "code", "exception"), "wrote": self.wrote})
 
+    def _front(self) -> None:
+        """Bring XSPtune back in front of the Terminal window (macOS), where the progress is shown."""
+        if self.waiting_terminal:
+            privileged.bring_to_front()
+
     def _end(self, status: str, result: dict) -> None:
         self.state = "done"
+        self._front()
         if self.launch:
             self.lines += self.launch.link.rejected
         self.finished.emit(status, result, "\n".join(self.lines))
