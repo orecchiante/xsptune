@@ -10,21 +10,22 @@ from __future__ import annotations
 import sys
 from dataclasses import dataclass
 
-from PySide6.QtCore import QEvent, QPointF, QSize, Qt
-from PySide6.QtGui import QFontDatabase, QGuiApplication, QIcon, QPainter, QPixmap, QPolygonF
+from PySide6.QtCore import QEvent, QPointF, QSize, Qt, QUrl
+from PySide6.QtGui import QDesktopServices, QFontDatabase, QGuiApplication, QIcon, QPainter, QPixmap, QPolygonF
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..i18n import _
 from .pages import Card, Page, muted_color, paragraph
 
 UNINSTALL = "uv tool uninstall xsptune"
+ISSUES = "https://github.com/orecchiante/xsptune/issues"
 
 
 @dataclass
 class Entry:
     question: str
     answer: str
-    action: str | None = None          # "requirements", "folder", "home" or "copy"
+    action: str | None = None          # "requirements", "folder", "home", "copy" or "issues"
     command: str | None = None         # shown in monospace with a Copy button (action "copy")
 
 
@@ -103,7 +104,7 @@ def sections() -> list[tuple[str, list[Entry]]]:
                     "share them, not even when reporting a problem."), "folder"),
             Entry(_("How do I report a problem?"),
                   _("Open an issue on XSPtune's GitHub page. Say what you did, your system and XSPtune's version "
-                    "(shown at the bottom of the sidebar). Do not attach backups.")),
+                    "(shown at the bottom of the sidebar). Do not attach backups."), "issues"),
         ]),
     ]
 
@@ -162,6 +163,7 @@ class Question(QWidget):
                 "folder": (_("Open data folder"), lambda: page.win.open_data_folder()),
                 "home": (_("Go to Home"), lambda: page.win.go_to(0)),
                 "copy": (_("Copy command"), lambda: page.copy(entry.command)),
+                "issues": (_("Official page"), lambda: QDesktopServices.openUrl(QUrl(ISSUES))),
             }[entry.action]
             self.button = QPushButton(label)
             self.button.clicked.connect(slot)
