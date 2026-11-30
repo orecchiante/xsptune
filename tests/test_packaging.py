@@ -145,3 +145,66 @@ class Requirements(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Uninstall(unittest.TestCase):
+    def setUp(self):
+        from xsptune import i18n, uninstall
+        self.u = uninstall
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
+        p = mock.patch.dict(os.environ, {"XSPTUNE_LANG": "en", "XSPTUNE_HOME": str(self.tmp / ".xsptune")})
+        p.start()
+        self.addCleanup(p.stop)
+        i18n.reload()
+
+    def test_data_folder_is_offered_only_when_it_is_xsptunes(self):
+        self.assertIsNone(self.u.data_folder())                       # does not exist yet
+        (self.tmp / ".xsptune").mkdir()
+        self.assertEqual(self.u.data_folder(), (self.tmp / ".xsptune").resolve())
+        other = self.tmp / "my-files"
+        other.mkdir()
+        with mock.patch.dict(os.environ, {"XSPTUNE_HOME": str(other)}):
+            self.assertIsNone(self.u.data_folder())                   # not named .xsptune and no lock file
+            (other / ".lock").write_text("")
+            self.assertEqual(self.u.data_folder(), other.resolve())
+        for dangerous in (str(Path.home()), "/"):
+            with mock.patch.dict(os.environ, {"XSPTUNE_HOME": dangerous}):
+                self.assertIsNone(self.u.data_folder())
+
+    def test_mac_app_must_be_xsptunes_bundle(self):
+        app = self.tmp / "XSPtune.app"
+        with mock.patch.dict(os.environ, {"XSPTUNE_APP": str(app)}):
+            self.assertIsNone(self.u.mac_app())
+            (app / "Contents" / "MacOS").mkdir(parents=True)
+            (app / "Contents" / "MacOS" / "XSPtune").write_text("#!/bin/bash\n")
+            self.assertEqual(self.u.mac_app(), app)
+        with mock.patch.dict(os.environ, {"XSPTUNE_APP": str(self.tmp)}):
+            self.assertIsNone(self.u.mac_app())
+
+    @BASH
+    def test_posix_script(self):
+        (self.tmp / ".xsptune").mkdir()
+        with mock.patch.object(self.u.sys, "platform", "linux"), mock.patch.object(self.u, "uv", lambda: "/u/uv"):
+            text = self.u.script(4242)
+        subprocess.run(["/bin/bash", "-n"], input=text.encode(), check=True)
+        self.assertIn("kill -0 4242", text)
+        self.assertIn("/u/uv tool uninstall xsptune", text)
+        self.assertIn("xsptune.desktop", text)
+        self.assertIn(str((self.tmp / ".xsptune").resolve()), text)
+        self.assertLess(text.index("tool uninstall"), text.index("rm -rf"))   # data only after, and asked
+        self.assertIn('case "$answer" in y|Y)', text)
+
+    def test_no_data_question_without_a_valid_folder(self):
+        with mock.patch.object(self.u.sys, "platform", "linux"):
+            self.assertNotIn("rm -rf", self.u.script(1))
+
+    def test_windows_script(self):
+        (self.tmp / ".xsptune").mkdir()
+        with mock.patch.object(self.u.sys, "platform", "win32"), mock.patch.object(self.u, "uv", lambda: r"C:\u\uv.exe"):
+            text = self.u.script(77)
+        self.assertNotIn("\n", text.replace("\r\n", ""))
+        self.assertIn('"C:\\u\\uv.exe" tool uninstall xsptune || goto fail', text)
+        self.assertIn('PID eq 77', text)
+        self.assertIn("XSPtune.lnk", text)
+        self.assertIn(':fail', text)

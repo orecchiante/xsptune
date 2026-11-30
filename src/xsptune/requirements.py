@@ -157,26 +157,33 @@ def _linux_terminal(script: Path) -> list[str] | None:
     return None
 
 
+def open_terminal(script: str, name: str = "install") -> bool:
+    """Open a visible terminal window that runs ``script`` (bash on macOS and Linux, a .cmd batch file on
+    Windows), written to a private temporary folder. Returns False if no terminal could be opened."""
+    folder = Path(tempfile.mkdtemp(prefix=f"xsptune-{name}-"))
+    if sys.platform == "win32":
+        path = folder / f"{name}.cmd"
+        path.write_text(script.replace("\r\n", "\n").replace("\n", "\r\n"), encoding="utf-8")
+        argv = ["cmd", "/c", "start", "XSPtune", "cmd", "/c", str(path)]
+    else:
+        path = folder / (f"{name}.command" if sys.platform == "darwin" else f"{name}.sh")
+        path.write_text(script, encoding="utf-8")
+        path.chmod(0o700)
+        argv = [OPEN, "-a", "Terminal", str(path)] if sys.platform == "darwin" else _linux_terminal(path)
+    if not argv:
+        return False
+    try:
+        subprocess.Popen(argv, stdin=subprocess.DEVNULL, start_new_session=sys.platform != "win32")
+        return True
+    except OSError:
+        return False
+
+
 def run_in_terminal(command: str) -> bool:
     """Open a visible terminal window that runs ``command``; returns False if no terminal could be opened.
     ``command`` is always one of this module's fixed install commands, never text from elsewhere."""
     title = _("XSPtune runs this official install command:")
     done = _("Finished. Press Enter to close this window, then choose “Check again” in XSPtune.")
     if sys.platform == "win32":
-        try:
-            subprocess.Popen(["cmd", "/c", "start", "XSPtune", "cmd", "/k", f"echo {title} & echo. & {command}"])
-            return True
-        except OSError:
-            return False
-    folder = Path(tempfile.mkdtemp(prefix="xsptune-install-"))
-    script = folder / ("install.command" if sys.platform == "darwin" else "install.sh")
-    script.write_text(terminal_script(command, title, done), encoding="utf-8")
-    script.chmod(0o700)
-    argv = [OPEN, "-a", "Terminal", str(script)] if sys.platform == "darwin" else _linux_terminal(script)
-    if not argv:
-        return False
-    try:
-        subprocess.Popen(argv, stdin=subprocess.DEVNULL, start_new_session=True)
-        return True
-    except OSError:
-        return False
+        return open_terminal(f"@echo off\necho {title}\necho.\n{command}\necho.\necho {done}\npause >nul\n")
+    return open_terminal(terminal_script(command, title, done))

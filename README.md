@@ -85,7 +85,10 @@ They are not signed, so the system warns the first time:
 - **macOS:** open XSPtune.app once, then choose System Settings → Privacy & Security → **Open Anyway**.
 - **Windows:** in the SmartScreen message, choose **More info** → **Run anyway**.
 
-To uninstall, run `uv tool uninstall xsptune` and delete the launcher. Your backups remain in `~/.xsptune`.
+To uninstall, choose **Help → Uninstall XSPtune…** in the app. XSPtune closes and a terminal window removes
+it and its shortcuts (on macOS, XSPtune.app goes to the Trash), then asks whether to delete your backups; by
+default they are kept in `~/.xsptune`. uv stays installed because other programs may use it; the
+[uv documentation](https://docs.astral.sh/uv/getting-started/installation/#uninstallation) explains how to remove it.
 
 <details>
 <summary>Install from source</summary>

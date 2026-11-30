@@ -287,9 +287,13 @@ class HelpSection(unittest.TestCase):
             with mock.patch.object(w, "show_requirements") as shown:
                 q.button.click()
             shown.assert_called_once_with()
-            copy = next(q for q in page.questions if q.entry.action == "copy")
+            copy = next(q for q in page.questions if q.entry.action == "copy")     # installed from source
             copy.button.click()
-            self.assertEqual(QApplication.clipboard().text(), "uv tool uninstall xsptune")
+            self.assertEqual(QApplication.clipboard().text(), "pip uninstall xsptune")
+            from xsptune import uninstall
+            with mock.patch.object(uninstall, "installed_by_launcher", lambda: True):
+                how = next(e for _t, items in sections() for e in items if e.question == "How do I uninstall XSPtune?")
+            self.assertEqual(how.action, "uninstall")
             with mock.patch.object(gui_app.sys, "platform", "darwin"):      # only this system's instructions
                 text = " ".join(e.answer for _t, items in sections() for e in items)
             self.assertNotIn("Windows", text.replace("WinUSB", ""))

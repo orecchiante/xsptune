@@ -17,7 +17,6 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWi
 from ..i18n import _
 from .pages import Card, Page, muted_color, paragraph
 
-UNINSTALL = "uv tool uninstall xsptune"
 ISSUES = "https://github.com/orecchiante/xsptune/issues"
 
 
@@ -25,7 +24,7 @@ ISSUES = "https://github.com/orecchiante/xsptune/issues"
 class Entry:
     question: str
     answer: str
-    action: str | None = None          # "requirements", "folder", "home", "copy" or "issues"
+    action: str | None = None          # "requirements", "folder", "home", "copy", "uninstall" or "issues"
     command: str | None = None         # shown in monospace with a Copy button (action "copy")
 
 
@@ -52,9 +51,17 @@ def _unsigned() -> str | None:
 
 
 def sections() -> list[tuple[str, list[Entry]]]:
-    install = [Entry(_("How do I uninstall XSPtune?"),
-                     _("Run this command in a terminal and delete the XSPtune launcher. Your backups stay in the "
-                       "data folder; delete it too if you no longer need them."), "copy", UNINSTALL)]
+    from .. import uninstall
+    if uninstall.installed_by_launcher():
+        how = Entry(_("How do I uninstall XSPtune?"),
+                    _("Choose Help → Uninstall XSPtune…, or the button below. XSPtune closes and a terminal window "
+                      "removes it and its shortcuts, then asks whether to delete your backups; by default they "
+                      "are kept."), "uninstall")
+    else:
+        how = Entry(_("How do I uninstall XSPtune?"),
+                    _("This copy was installed from the source code. Uninstall it with the tool you used, for "
+                      "example:"), "copy", "pip uninstall xsptune")
+    install = [how]
     unsigned = _unsigned()
     if unsigned:
         install.insert(0, Entry(_("The system says XSPtune cannot be opened"), unsigned))
@@ -163,6 +170,7 @@ class Question(QWidget):
                 "folder": (_("Open data folder"), lambda: page.win.open_data_folder()),
                 "home": (_("Go to Home"), lambda: page.win.go_to(0)),
                 "copy": (_("Copy command"), lambda: page.copy(entry.command)),
+                "uninstall": (_("Uninstall XSPtune…"), lambda: page.win.uninstall()),
                 "issues": (_("Official page"), lambda: QDesktopServices.openUrl(QUrl(ISSUES))),
             }[entry.action]
             self.button = QPushButton(label)

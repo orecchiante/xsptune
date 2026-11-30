@@ -318,6 +318,11 @@ class MainWindow(QMainWindow):
         a.triggered.connect(lambda: self.go_to(len(self.pages) - 1))
         a = m.addAction(_("Requirements…"))
         a.triggered.connect(lambda: self.show_requirements())   # triggered(bool) must not reach reqs
+        from .. import uninstall
+        if uninstall.installed_by_launcher():                   # installed by the launcher (uv tool)
+            m.addSeparator()
+            a = m.addAction(_("Uninstall XSPtune…"))
+            a.triggered.connect(lambda: self.uninstall())
         a = m.addAction(_("About XSPtune"))
         a.triggered.connect(self.about)
 
@@ -649,6 +654,27 @@ class MainWindow(QMainWindow):
         super().changeEvent(event)
         if event.type() == event.Type.ActivationChange and hasattr(self, "nav"):
             self.update_nav_icons()
+
+    def uninstall(self) -> None:
+        """Quit and open a visible terminal that removes XSPtune (see :mod:`xsptune.uninstall`)."""
+        from .. import requirements, uninstall
+        if self.busy:
+            QMessageBox.information(self, "XSPtune", _("Wait until the backup or write finishes."))
+            return
+        box = QMessageBox(QMessageBox.Warning, _("Uninstall XSPtune"),
+                          _("XSPtune will close and a terminal window will remove it, showing each step. It asks "
+                            "separately whether to delete your backups; by default they are kept."),
+                          QMessageBox.Cancel, self)
+        go = box.addButton(_("Uninstall"), QMessageBox.DestructiveRole)
+        box.setDefaultButton(QMessageBox.Cancel)
+        box.exec()
+        if box.clickedButton() is not go:
+            return
+        if requirements.open_terminal(uninstall.script(os.getpid()), "uninstall"):
+            QApplication.quit()
+        else:
+            QMessageBox.warning(self, "XSPtune", _("No terminal window could be opened. Run this command yourself:")
+                                + "\n\nuv tool uninstall xsptune")
 
     def closeEvent(self, event) -> None:
         if self.busy and self.stack.currentWidget() is self.operation:

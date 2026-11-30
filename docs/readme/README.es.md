@@ -87,7 +87,11 @@ mantienen al día. No están firmados, por lo que el sistema avisa la primera ve
   **Abrir igualmente**.
 - **Windows:** en el aviso de SmartScreen, elige **Más información** → **Ejecutar de todas formas**.
 
-Para desinstalar, ejecuta `uv tool uninstall xsptune` y borra el lanzador. Tus respaldos quedan en `~/.xsptune`.
+Para desinstalar, elige **Ayuda → Desinstalar XSPtune…** en la aplicación. XSPtune se cierra y una ventana de
+terminal lo elimina junto con sus accesos directos (en macOS, XSPtune.app va a la Papelera) y luego pregunta si
+borrar tus respaldos; por defecto se conservan en `~/.xsptune`. uv queda instalado porque otros programas pueden
+usarlo; la [documentación de uv](https://docs.astral.sh/uv/getting-started/installation/#uninstallation) (en
+inglés) explica cómo quitarlo.
 
 <details>
 <summary>Instalar desde el código fuente</summary>

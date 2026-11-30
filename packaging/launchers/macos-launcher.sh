@@ -10,6 +10,7 @@ if command -v uv >/dev/null 2>&1; then
 fi
 [ -x "$bin" ] || bin="$HOME/.local/bin/xsptune-gui"
 if [ -x "$bin" ]; then
+  export XSPTUNE_APP="$app"          # lets Help > Uninstall XSPtune move this .app to the Trash
   exec "$bin" "$@"
 fi
 
