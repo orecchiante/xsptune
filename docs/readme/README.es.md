@@ -77,11 +77,12 @@ Para crear tus propios conjuntos de sonidos también hacen falta `ffmpeg` y `lam
    - Windows: `XSPtune-X.Y.Z-Windows.zip`. Extráelo y abre `XSPtune.exe` (`XSPtune.cmd` hace lo mismo como
      un script simple que puedes leer).
 2. Ábrelo. La primera vez, una ventana de terminal explica qué va a instalar y espera a que presiones Enter.
-   Luego instala [uv](https://docs.astral.sh/uv/) (el instalador de Python de Astral, si falta), Python, Qt y
-   XSPtune desde sus fuentes oficiales, en tu carpeta de usuario y sin permisos de administrador. Esto descarga
-   unos 200 MB, una sola vez. Las siguientes veces abre XSPtune directamente.
+   Luego instala [uv](https://docs.astral.sh/uv/) (el instalador de Python de Astral, si falta) y XSPtune, que
+   viene dentro de la descarga; uv descarga Python y Qt desde sus fuentes oficiales. Todo queda en tu carpeta de
+   usuario, sin permisos de administrador. Esto descarga unos 200 MB, una sola vez. Las siguientes veces abre
+   XSPtune directamente.
 
-Los lanzadores pesan unos pocos KB y no incluyen programas de terceros, así que Python, Qt y libusb se
+Los lanzadores llevan XSPtune (unos 0,6 MB) pero ningún programa de terceros, así que Python, Qt y libusb se
 mantienen al día. No están firmados, por lo que el sistema avisa la primera vez:
 
 - **macOS:** abre XSPtune.app una vez y luego elige Ajustes del Sistema → Privacidad y seguridad →

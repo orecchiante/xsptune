@@ -52,7 +52,7 @@ jobs:
       - name: Build the release files
         run: |
           python -m pip install build==1.6.1 'setuptools>=84.2.1'
-          python tools/build_launchers.py --repo "$GITHUB_REPOSITORY" --out dist --windows-exe XSPtune.exe
+          python tools/build_launchers.py --out dist --windows-exe XSPtune.exe
           python -m build --sdist --outdir dist
           (cd dist && rm -f SHA256SUMS && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
       - name: Check the release files

@@ -32,36 +32,43 @@ class Launchers(unittest.TestCase):
         for name in ("install.sh", "macos-launcher.sh", "linux-launcher.sh"):
             subprocess.run(["/bin/bash", "-n", str(LAUNCHERS / name)], check=True)
 
-    def test_source_points_at_the_release_wheel(self):
-        src = self.build.source("owner/xsptune", "1.2.3")
-        self.assertEqual(src, "xsptune[gui] @ https://github.com/owner/xsptune/releases/download/v1.2.3/"
-                              "xsptune-1.2.3-py3-none-any.whl")
-
     def test_templates_are_filled(self):
         for name in ("install.sh", "macos-launcher.sh", "linux-launcher.sh", "XSPtune.cmd"):
-            text = self.build.fill(name, "9.9.9", "SRC").decode()
-            self.assertNotIn("@SOURCE@", text)
-            self.assertNotIn("@VERSION@", text)
-        self.assertIn('SOURCE="${XSPTUNE_SOURCE:-SRC}"', self.build.fill("install.sh", "9.9.9", "SRC").decode())
-        cmd = self.build.fill("XSPtune.cmd", "9.9.9", "SRC", crlf=True)
+            text = self.build.fill(name, "9.9.9", "x.whl", "ab" * 32).decode()
+            for key in ("@SOURCE@", "@VERSION@", "@WHEEL@", "@WHEEL_SHA256@"):
+                self.assertNotIn(key, text)
+        sh = self.build.fill("install.sh", "9.9.9", "x.whl", "ab" * 32).decode()
+        self.assertIn('WHEEL="$here/x.whl"', sh)
+        self.assertIn('WHEEL_SHA256="' + "ab" * 32 + '"', sh)
+        self.assertIn('SOURCE="${XSPTUNE_SOURCE:-$WHEEL[gui]}"', sh)
+        self.assertNotIn("https://github.com", sh)                    # no download of XSPtune itself
+        cmd = self.build.fill("XSPtune.cmd", "9.9.9", "x.whl", "ab" * 32, crlf=True)
+        self.assertIn(b'set "WHEEL=%~dp0x.whl"', cmd)
+        self.assertIn(b"ab" * 32, cmd)
         self.assertNotIn(b"\r\r", cmd)
         self.assertEqual(cmd.count(b"\n"), cmd.count(b"\r\n"))
 
     def test_archives(self):
         with tempfile.TemporaryDirectory() as tmp, \
                 mock.patch.object(self.build.subprocess, "run", self._fake_wheel):
-            files = {f.name: f for f in self.build.build("owner/xsptune", Path(tmp))}
+            files = {f.name: f for f in self.build.build(Path(tmp))}
             ver = self.build.version()
             with zipfile.ZipFile(files[f"XSPtune-{ver}-macOS.zip"]) as z:
                 modes = {i.filename: (i.external_attr >> 16) & 0o777 for i in z.infolist()}
                 self.assertEqual(modes["XSPtune.app/Contents/MacOS/XSPtune"], 0o755)
                 self.assertEqual(modes["XSPtune.app/Contents/Resources/install.sh"], 0o755)
                 self.assertIn(b"<string>XSPtune</string>", z.read("XSPtune.app/Contents/Info.plist"))
+                wheel = f"XSPtune.app/Contents/Resources/xsptune-{ver}-py3-none-any.whl"
+                self.assertEqual(z.read(wheel), b"wheel")                                 # carries XSPtune
+                sha = __import__("hashlib").sha256(b"wheel").hexdigest()
+                self.assertIn(sha.encode(), z.read("XSPtune.app/Contents/Resources/install.sh"))
                 self.assertLess(sum(i.file_size for i in z.infolist()), 512 * 1024)   # no bundled runtime
             with tarfile.open(files[f"XSPtune-{ver}-Linux.tar.gz"]) as t:
                 self.assertEqual(t.getmember("xsptune/xsptune-launcher.sh").mode, 0o755)
+                self.assertIn(f"xsptune/xsptune-{ver}-py3-none-any.whl", t.getnames())
             with zipfile.ZipFile(files[f"XSPtune-{ver}-Windows.zip"]) as z:
-                self.assertEqual(sorted(z.namelist()), ["XSPtune/XSPtune.cmd", "XSPtune/xsptune.ico"])
+                self.assertEqual(sorted(z.namelist()), sorted(["XSPtune/XSPtune.cmd", "XSPtune/xsptune.ico",
+                                                               f"XSPtune/xsptune-{ver}-py3-none-any.whl"]))
             sums = files["SHA256SUMS"].read_text()
             self.assertEqual(len(sums.splitlines()), 4)
 
@@ -70,13 +77,13 @@ class Launchers(unittest.TestCase):
                 mock.patch.object(self.build.subprocess, "run", self._fake_wheel):
             exe = Path(tmp) / "XSPtune.exe"
             exe.write_bytes(b"MZ" + b"\0" * 64)
-            files = {f.name: f for f in self.build.build("owner/xsptune", Path(tmp) / "out", windows_exe=exe)}
+            files = {f.name: f for f in self.build.build(Path(tmp) / "out", windows_exe=exe)}
             with zipfile.ZipFile(files[f"XSPtune-{self.build.version()}-Windows.zip"]) as z:
                 self.assertIn("XSPtune/XSPtune.exe", z.namelist())
                 self.assertIn("XSPtune/XSPtune.cmd", z.namelist())
             exe.write_bytes(b"#!/bin/sh\n")
             with self.assertRaises(SystemExit):
-                self.build.build("owner/xsptune", Path(tmp) / "out2", windows_exe=exe)
+                self.build.build(Path(tmp) / "out2", windows_exe=exe)
 
     def _fake_wheel(self, argv, check):
         out = Path(argv[argv.index("-w") + 1])

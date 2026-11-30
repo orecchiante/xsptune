@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xsptune"
-version = "0.1.0"
+dynamic = ["version"]                  # from xsptune.__version__: one place for the version
 description = "Customize the prompt tones, Bluetooth name and equalizer of the Xiaomi Sound Pocket (MDZ-37-DB), a JieLi JL701N (BR28) Bluetooth speaker"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["pyserial>=3.5"]
+dependencies = ["pyserial>=3.5,<4"]
 keywords = ["jieli", "jl701n", "br28", "bluetooth-speaker", "firmware", "xiaomi"]
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -26,13 +26,16 @@ Issues = "https://github.com/orecchiante/xsptune/issues"
 Changelog = "https://github.com/orecchiante/xsptune/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-gui = ["PySide6-Essentials>=6.5"]
+gui = ["PySide6-Essentials>=6.5,<7"]
 
 [project.scripts]
 xsptune = "xsptune.cli:main"
 
 [project.gui-scripts]
 xsptune-gui = "xsptune.gui.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "xsptune.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -54,7 +54,7 @@ jobs:
       - name: Check the README and its translations
         run: python tools/check_readmes.py
       - name: Build the launchers
-        run: python tools/build_launchers.py --repo "$GITHUB_REPOSITORY" --out launchers
+        run: python tools/build_launchers.py --out launchers
       - name: Audit Python dependencies
         # every installed package except xsptune itself, which is not on PyPI
         run: |
@@ -78,6 +78,6 @@ jobs:
         run: packaging/launchers/build-windows-exe.sh XSPtune.exe
       - name: Package it with the Windows launcher
         run: |
-          python tools/build_launchers.py --repo "$GITHUB_REPOSITORY" --out launchers --windows-exe XSPtune.exe
+          python tools/build_launchers.py --out launchers --windows-exe XSPtune.exe
           python -c "import zipfile,glob; z=zipfile.ZipFile(glob.glob('launchers/*-Windows.zip')[0]); n=z.namelist(); print(n); assert 'XSPtune/XSPtune.exe' in n and 'XSPtune/XSPtune.cmd' in n"
           python .github/check_public_files.py launchers/*.zip launchers/*.whl

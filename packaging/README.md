@@ -21,13 +21,16 @@ The icon is an original drawing of a generic portable speaker with a gear; it ca
 `launchers/` holds the templates of XSPtune's launchers; `tools/build_launchers.py` fills them in:
 
 ```sh
-.venv/bin/python tools/build_launchers.py --repo OWNER/NAME      # writes dist/
+.venv/bin/python tools/build_launchers.py      # writes dist/
 ```
 
-It writes the wheel, `XSPtune-X.Y.Z-macOS.zip`, `-Linux.tar.gz`, `-Windows.zip` and `SHA256SUMS`. Attach all
-of them to the GitHub release `vX.Y.Z`: the launchers install `xsptune[gui]` from that release's wheel. They
-bundle no Python, Qt or libusb; on first start `install.sh` (macOS, Linux) or `XSPtune.cmd` (Windows) installs
-uv with Astral's official installer if needed and then runs `uv tool install --python 3.15`, showing every step.
+It writes the wheel, `XSPtune-X.Y.Z-macOS.zip`, `-Linux.tar.gz`, `-Windows.zip` and `SHA256SUMS`. Each
+launcher carries XSPtune's own wheel and its SHA-256, so it works without the release page; they bundle no
+Python, Qt or libusb. On first start `install.sh` (macOS, Linux) or `XSPtune.cmd` (Windows) installs uv with
+Astral's official installer if needed, checks the wheel's SHA-256 and runs `uv tool install --python 3.15`,
+which downloads Python and Qt from their official sources, showing every step. Dependencies are capped at their
+current major versions (`PySide6-Essentials<7`, `pyserial<4`) so that a future incompatible release cannot
+break new installs of a version that is no longer updated.
 
 On Windows the zip carries two launchers that do the same: `XSPtune.cmd`, a plain script, and `XSPtune.exe`
 (`launchers/windows-launcher.c`), which has XSPtune's icon and opens no console window once XSPtune is
@@ -39,5 +42,4 @@ installed. The `.exe` is built on Windows with MinGW-w64 by `launchers/build-win
 `SHA256SUMS` on Linux, checks them with `check_public_files.py` and publishes the release with the notes of that
 version in `CHANGELOG.md`.
 
-To try a launcher before the release exists, point it at a local wheel:
-`--source "xsptune[gui] @ file:///path/to/xsptune-X.Y.Z-py3-none-any.whl"`.
+For tests, `XSPTUNE_SOURCE` makes a launcher install another requirement instead of its own wheel.

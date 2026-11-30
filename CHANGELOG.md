@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 — 2026-11-30
+
+* **Launchers carry XSPtune**: each launcher includes XSPtune's own package and checks its SHA-256 before
+  installing it, so it no longer depends on the release page or the repository's address. Python and Qt are
+  still downloaded from their official sources on first start.
+* **Dependencies capped at their current major versions** (`PySide6-Essentials<7`, `pyserial<4`), so a future
+  incompatible release cannot break new installs.
+
 ## 0.1.0 — 2026-11-30
 
 First public release. Customize the prompt tones (level and sound), Bluetooth name and equalizer of the Xiaomi

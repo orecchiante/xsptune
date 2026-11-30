@@ -2,4 +2,4 @@
 
 Reference device: Xiaomi Sound Pocket (MDZ-37-DB). See README.md and AGENTS.md.
 """
-__version__ = "0.1.0"
+__version__ = "0.1.1"
