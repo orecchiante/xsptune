@@ -67,9 +67,11 @@ XSPtune 是一款适用于 Xiaomi Sound Pocket (MDZ-37-DB) 的桌面应用和命
    - macOS：`XSPtune-X.Y.Z-macOS.zip`。解压后，将 **XSPtune.app** 移到“应用程序”文件夹。
    - Linux：`XSPtune-X.Y.Z-Linux.tar.gz`。解压后运行 `xsptune/xsptune-launcher.sh`。
    - Windows：`XSPtune-X.Y.Z-Windows.zip`。解压后打开 `XSPtune.exe`（`XSPtune.cmd` 是一个可以阅读的简单脚本，功能相同）。
-2. 打开应用。首次启动时，终端窗口会说明将要安装的内容，并等待你按 Enter。随后它会从官方来源将 [uv](https://docs.astral.sh/uv/)（Astral 的 Python 安装工具；如果尚未安装）、Python、Qt 和 XSPtune 安装到你的用户文件夹中，无需管理员权限。首次下载约 200 MB。之后启动时会直接打开 XSPtune。
+2. 打开应用。首次启动时，终端窗口会说明将要安装的内容，并等待你按 Enter。随后它会安装 [uv](https://docs.astral.sh/uv/)（Astral 的 Python
+   安装工具；如果尚未安装）和随下载文件提供的 XSPtune；uv 会从官方来源下载 Python 和 Qt。所有内容都安装在你的用户文件夹中，无需管理员权限。首次下载约 200 MB。之后启动时会直接打开
+   XSPtune。
 
-启动器只有几 KB，不包含第三方软件，因此 Python、Qt 和 libusb 会保持更新。启动器未经签名，所以系统首次会发出警告：
+启动器内含 XSPtune（约 0.6 MB），但不包含任何第三方软件，因此 Python、Qt 和 libusb 会保持更新。启动器未经签名，所以系统首次会发出警告：
 
 - **macOS：**先打开一次 XSPtune.app，然后选择“系统设置” → “隐私与安全性” → **仍要打开**。
 - **Windows：**在 SmartScreen 提示中，选择 **更多信息** → **仍要运行**。

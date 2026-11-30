@@ -79,12 +79,13 @@ qui manquent.
    - Windows : `XSPtune-X.Y.Z-Windows.zip`. Extrayez-le et ouvrez `XSPtune.exe` (`XSPtune.cmd` fait la même
      chose sous la forme d’un script simple que vous pouvez lire).
 2. Ouvrez-le. Au premier lancement, une fenêtre de terminal explique ce qui sera installé et attend que vous
-   appuyiez sur Entrée. Elle installe ensuite [uv](https://docs.astral.sh/uv/) (l’installateur Python d’Astral,
-   s’il est absent), Python, Qt et XSPtune depuis leurs sources officielles, dans votre dossier utilisateur et
-   sans droits d’administrateur. Le téléchargement représente environ 200 Mo, une seule fois. Les lancements
-   suivants ouvrent directement XSPtune.
+   appuyiez sur Entrée. Elle installe ensuite [uv](https://docs.astral.sh/uv/) (l’installateur Python
+   d’Astral, s’il est absent) et XSPtune, inclus dans le téléchargement ; uv télécharge Python et Qt depuis
+   leurs sources officielles. Tout est installé dans votre dossier utilisateur, sans droits
+   d’administrateur. Le téléchargement représente environ 200 Mo, une seule fois. Les lancements suivants
+   ouvrent directement XSPtune.
 
-Les lanceurs ne pèsent que quelques Ko et ne contiennent aucun logiciel tiers ; Python, Qt et libusb restent
+Les lanceurs contiennent XSPtune (environ 0,6 Mo), mais aucun logiciel tiers ; Python, Qt et libusb restent
 donc à jour. Ils ne sont pas signés, le système affiche donc un avertissement au premier lancement :
 
 - **macOS :** ouvrez XSPtune.app une fois, puis choisissez Réglages Système → Confidentialité et sécurité →

@@ -68,9 +68,16 @@ Untuk membuat set suara sendiri, kamu juga memerlukan `ffmpeg` dan `lame`. Di ap
    - Linux: `XSPtune-X.Y.Z-Linux.tar.gz`. Ekstrak file dan jalankan `xsptune/xsptune-launcher.sh`.
    - Windows: `XSPtune-X.Y.Z-Windows.zip`. Ekstrak file dan buka `XSPtune.exe` (`XSPtune.cmd` melakukan hal
      yang sama dalam bentuk skrip sederhana yang bisa kamu baca).
-2. Buka aplikasinya. Saat pertama kali dijalankan, sebuah jendela terminal menjelaskan apa yang akan dipasang dan menunggu kamu menekan Enter. Setelah itu, aplikasi memasang [uv](https://docs.astral.sh/uv/) (alat pemasang Python dari Astral, jika belum tersedia), Python, Qt, dan XSPtune dari sumber resmi masing-masing ke folder pengguna tanpa hak administrator. Unduhan awal berukuran sekitar 200 MB. Pada penggunaan berikutnya, XSPtune langsung terbuka.
+2. Buka aplikasinya. Saat pertama kali dijalankan, sebuah jendela terminal menjelaskan apa yang akan
+   dipasang dan menunggu kamu menekan Enter. Setelah itu, Launcher memasang
+   [uv](https://docs.astral.sh/uv/) (alat pemasang Python dari Astral, jika belum tersedia) dan XSPtune,
+   yang sudah disertakan dalam unduhan; uv mengunduh Python dan Qt dari sumber resmi masing-masing.
+   Semuanya dipasang ke folder pengguna tanpa hak administrator. Unduhan awal sekitar 200 MB, hanya sekali.
+   Pada penggunaan berikutnya, XSPtune langsung terbuka.
 
-Launcher hanya berukuran beberapa KB dan tidak berisi perangkat lunak pihak ketiga, sehingga Python, Qt, dan libusb tetap diperbarui. Launcher tidak ditandatangani, jadi sistem akan menampilkan peringatan saat pertama kali dijalankan:
+Launcher memuat XSPtune (sekitar 0,6 MB), tetapi tidak memuat perangkat lunak pihak ketiga, sehingga Python,
+Qt, dan libusb tetap diperbarui. Launcher tidak ditandatangani, jadi sistem akan menampilkan peringatan saat
+pertama kali dijalankan:
 
 - **macOS:** buka XSPtune.app sekali, lalu pilih Pengaturan Sistem → Privasi & Keamanan → **Tetap Buka**.
 - **Windows:** pada pesan SmartScreen, pilih **Info lebih lanjut** → **Tetap jalankan**.
