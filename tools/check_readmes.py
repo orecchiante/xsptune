@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the README and its translations (``docs/readme/README.<code>.md``).
 
-* every relative link and image points to an existing file;
+* every relative link and image (Markdown or ``<img src>``) points to an existing file;
 * every ``#anchor`` matches a heading of its target, with GitHub's rules (lower case, punctuation removed,
   spaces as hyphens; letters, marks and digits of every script are kept);
 * every language in ``LANGUAGES`` has a README, and each one carries the same language bar.
@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LANGUAGES = ["en", "zh", "hi", "es", "ar", "fr", "bn", "pt", "ru", "id"]   # same order as the app
 LINK = re.compile(r"!?\[(?:[^\[\]]|\[[^\]]*\])*\]\(([^)\s]+)\)")
+SRC = re.compile(r"<img[^>]*\ssrc=\"([^\"]+)\"")
 HEADING = re.compile(r"^#{1,6} +(.+?) *$", re.M)
 FENCE = re.compile(r"^```.*?^```", re.M | re.S)
 
@@ -48,7 +49,8 @@ def anchors(text: str) -> set[str]:
 def check(path: Path) -> list[str]:
     problems = []
     text = path.read_text(encoding="utf-8")
-    for target in LINK.findall(FENCE.sub("", text)):
+    body = FENCE.sub("", text)
+    for target in LINK.findall(body) + SRC.findall(body):
         if re.match(r"[a-z]+:", target):
             continue
         file, _, frag = target.partition("#")
