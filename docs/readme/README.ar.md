@@ -72,7 +72,7 @@ XSPtune تطبيق لسطح المكتب وأداة لسطر الأوامر لم
 1. نزّل الملف الخاص بنظامك من [أحدث إصدار](https://github.com/orecchiante/xsptune/releases/latest):
    - macOS: `XSPtune-X.Y.Z-macOS.zip`. فك ضغطه وانقل **XSPtune.app** إلى مجلد Applications.
    - Linux: `XSPtune-X.Y.Z-Linux.tar.gz`. استخرجه وشغّل `xsptune/xsptune-launcher.sh`.
-   - Windows: `XSPtune-X.Y.Z-Windows.zip`. استخرجه وشغّل `XSPtune\XSPtune.cmd`.
+   - Windows: `XSPtune-X.Y.Z-Windows.zip`. استخرجه وافتح `XSPtune.exe` (ويؤدي `XSPtune.cmd` الوظيفة نفسها كنص برمجي بسيط يمكنك قراءته).
 2. افتحه. في المرة الأولى، تشرح نافذة طرفية ما ستثبته وتنتظر منك الضغط على Enter. بعد ذلك، تثبّت [uv](https://docs.astral.sh/uv/) (مثبّت Python من Astral، إذا لم يكن موجوداً) وPython وQt وXSPtune من مصادرها الرسمية، في مجلد المستخدم ومن دون صلاحيات المسؤول. يُنزّل ذلك نحو 200 MB لمرة واحدة. بعد ذلك يفتح XSPtune مباشرة.
 
 حجم مشغّلات التشغيل بضعة KB ولا تحتوي على برامج خارجية، لذلك تظل Python وQt وlibusb محدثة. وهي غير موقّعة، لذا
@@ -81,7 +81,9 @@ XSPtune تطبيق لسطح المكتب وأداة لسطر الأوامر لم
 - **macOS:** افتح XSPtune.app مرة واحدة، ثم اختر إعدادات النظام → الخصوصية والأمن → **فتح على أية حال**.
 - **Windows:** في رسالة SmartScreen، اختر **مزيد من المعلومات** → **تشغيل على أي حال**.
 
-لإلغاء التثبيت، شغّل `uv tool uninstall xsptune` واحذف مشغّل التشغيل. تبقى نسخك الاحتياطية في `~/.xsptune`.
+لإزالة التثبيت، اختر **مساعدة → أزِل تثبيت XSPtune…** في التطبيق. سيُغلق XSPtune وستزيله نافذة طرفية مع اختصاراته
+(على macOS، يُنقل XSPtune.app إلى سلة المهملات)، ثم ستسألك إن كنت تريد حذف نسخك الاحتياطية؛ ويُحتفظ بها افتراضيًا في `~/.xsptune`.
+يظل uv مثبّتًا لأن برامج أخرى قد تستخدمه؛ وتشرح [وثائق uv](https://docs.astral.sh/uv/getting-started/installation/#uninstallation) (بالإنجليزية) طريقة إزالته.
 
 <details>
 <summary>التثبيت من المصدر</summary>

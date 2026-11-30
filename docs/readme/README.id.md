@@ -66,7 +66,8 @@ Untuk membuat set suara sendiri, kamu juga memerlukan `ffmpeg` dan `lame`. Di ap
 1. Unduh file untuk sistemmu dari [rilis terbaru](https://github.com/orecchiante/xsptune/releases/latest):
    - macOS: `XSPtune-X.Y.Z-macOS.zip`. Ekstrak file dan pindahkan **XSPtune.app** ke Applications.
    - Linux: `XSPtune-X.Y.Z-Linux.tar.gz`. Ekstrak file dan jalankan `xsptune/xsptune-launcher.sh`.
-   - Windows: `XSPtune-X.Y.Z-Windows.zip`. Ekstrak file dan jalankan `XSPtune\XSPtune.cmd`.
+   - Windows: `XSPtune-X.Y.Z-Windows.zip`. Ekstrak file dan buka `XSPtune.exe` (`XSPtune.cmd` melakukan hal
+     yang sama dalam bentuk skrip sederhana yang bisa kamu baca).
 2. Buka aplikasinya. Saat pertama kali dijalankan, sebuah jendela terminal menjelaskan apa yang akan dipasang dan menunggu kamu menekan Enter. Setelah itu, aplikasi memasang [uv](https://docs.astral.sh/uv/) (alat pemasang Python dari Astral, jika belum tersedia), Python, Qt, dan XSPtune dari sumber resmi masing-masing ke folder pengguna tanpa hak administrator. Unduhan awal berukuran sekitar 200 MB. Pada penggunaan berikutnya, XSPtune langsung terbuka.
 
 Launcher hanya berukuran beberapa KB dan tidak berisi perangkat lunak pihak ketiga, sehingga Python, Qt, dan libusb tetap diperbarui. Launcher tidak ditandatangani, jadi sistem akan menampilkan peringatan saat pertama kali dijalankan:
@@ -74,7 +75,11 @@ Launcher hanya berukuran beberapa KB dan tidak berisi perangkat lunak pihak keti
 - **macOS:** buka XSPtune.app sekali, lalu pilih Pengaturan Sistem → Privasi & Keamanan → **Tetap Buka**.
 - **Windows:** pada pesan SmartScreen, pilih **Info lebih lanjut** → **Tetap jalankan**.
 
-Untuk menghapus aplikasi, jalankan `uv tool uninstall xsptune` lalu hapus launcher. Cadanganmu tetap tersimpan di `~/.xsptune`.
+Untuk menghapus aplikasi, pilih **Bantuan → Hapus XSPtune…** di aplikasi. XSPtune akan ditutup, lalu jendela
+terminal akan menghapus aplikasi beserta pintasannya (di macOS, XSPtune.app dipindahkan ke Tong Sampah).
+Setelah itu, kamu akan ditanya apakah ingin menghapus cadanganmu; secara bawaan, cadangan tetap tersimpan di
+`~/.xsptune`. uv tetap terpasang karena program lain mungkin menggunakannya. Cara menghapusnya dijelaskan
+di [dokumentasi uv](https://docs.astral.sh/uv/getting-started/installation/#uninstallation) (dalam bahasa Inggris).
 
 <details>
 <summary>Instal dari kode sumber</summary>

@@ -72,7 +72,8 @@ XSPtune হলো Xiaomi Sound Pocket (MDZ-37-DB)-এর জন্য একট�
 1. [সর্বশেষ সংস্করণ](https://github.com/orecchiante/xsptune/releases/latest) থেকে আপনার সিস্টেমের ফাইলটি ডাউনলোড করুন:
    - macOS: `XSPtune-X.Y.Z-macOS.zip`। এটি আনজিপ করে **XSPtune.app** Applications-এ সরান।
    - Linux: `XSPtune-X.Y.Z-Linux.tar.gz`। এটি এক্সট্র্যাক্ট করে `xsptune/xsptune-launcher.sh` চালান।
-   - Windows: `XSPtune-X.Y.Z-Windows.zip`। এটি এক্সট্র্যাক্ট করে `XSPtune\XSPtune.cmd` চালান।
+   - Windows: `XSPtune-X.Y.Z-Windows.zip`। এটি এক্সট্র্যাক্ট করে `XSPtune.exe` খুলুন
+     (`XSPtune.cmd` একই কাজ করে এমন একটি সাধারণ স্ক্রিপ্ট, যা আপনি পড়তে পারেন)।
 2. এটি খুলুন। প্রথমবার একটি টার্মিনাল উইন্ডো কী ইনস্টল হবে তা জানায় এবং Enter চাপার অপেক্ষা করে। এরপর এটি [uv](https://docs.astral.sh/uv/) (না থাকলে Astral-এর Python ইনস্টলার), Python, Qt ও XSPtune তাদের অফিসিয়াল উৎস থেকে আপনার ব্যবহারকারীর ফোল্ডারে, প্রশাসক অধিকার ছাড়াই ইনস্টল করে। একবারে প্রায় 200 MB ডাউনলোড হয়। পরের বার সরাসরি XSPtune খুলবে।
 
 লঞ্চারগুলো কয়েক KB-এর এবং তাতে অন্য কোনো সফটওয়্যার নেই, তাই Python, Qt ও libusb হালনাগাদ থাকে। এগুলো স্বাক্ষরিত নয়,
@@ -81,7 +82,11 @@ XSPtune হলো Xiaomi Sound Pocket (MDZ-37-DB)-এর জন্য একট�
 - **macOS:** XSPtune.app একবার খুলুন, তারপর System Settings → Privacy & Security → **Open Anyway** বেছে নিন।
 - **Windows:** SmartScreen বার্তায় **আরও তথ্য** → **যাই হোক চালান** বেছে নিন।
 
-আনইনস্টল করতে `uv tool uninstall xsptune` চালিয়ে লঞ্চারটি মুছে ফেলুন। আপনার ব্যাকআপ `~/.xsptune`-এ থাকবে।
+আনইনস্টল করতে অ্যাপে **সাহায্য → XSPtune আনইনস্টল করুন…** বেছে নিন। XSPtune বন্ধ হবে এবং একটি টার্মিনাল উইন্ডো
+অ্যাপটি ও তার শর্টকাটগুলো সরাবে (macOS-এ XSPtune.app Trash-এ যাবে)। তারপর ব্যাকআপগুলো মুছতে চান কি না জিজ্ঞেস করবে।
+ডিফল্টভাবে সেগুলো `~/.xsptune`-এ রাখা হয়। অন্য প্রোগ্রাম uv ব্যবহার করতে পারে, তাই সেটি ইনস্টল থাকবে।
+[uv-এর ডকুমেন্টেশনে](https://docs.astral.sh/uv/getting-started/installation/#uninstallation) (ইংরেজিতে)
+এটি কীভাবে সরাতে হয় তা বলা আছে।
 
 <details>
 <summary>সোর্স থেকে ইনস্টল</summary>

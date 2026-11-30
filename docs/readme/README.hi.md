@@ -66,7 +66,8 @@ XSPtune, Xiaomi Sound Pocket (MDZ-37-DB) के लिए डेस्कटॉ�
 1. [नवीनतम रिलीज़](https://github.com/orecchiante/xsptune/releases/latest) से अपने सिस्टम की फ़ाइल डाउनलोड करें:
    - macOS: `XSPtune-X.Y.Z-macOS.zip`। इसे खोलें और **XSPtune.app** को Applications में ले जाएँ।
    - Linux: `XSPtune-X.Y.Z-Linux.tar.gz`। इसे निकालें और `xsptune/xsptune-launcher.sh` चलाएँ।
-   - Windows: `XSPtune-X.Y.Z-Windows.zip`। इसे निकालें और `XSPtune\XSPtune.cmd` चलाएँ।
+   - Windows: `XSPtune-X.Y.Z-Windows.zip`। इसे निकालें और `XSPtune.exe` खोलें (
+     `XSPtune.cmd` भी यही काम करता है। यह एक सरल स्क्रिप्ट है जिसे आप पढ़ सकते हैं)।
 2. इसे खोलें। पहली बार एक टर्मिनल विंडो बताती है कि क्या इंस्टॉल होगा और Enter दबाने तक प्रतीक्षा करती है। इसके बाद यह [uv](https://docs.astral.sh/uv/) (Astral का Python इंस्टॉलर, अगर पहले से मौजूद न हो), Python, Qt और XSPtune को उनके आधिकारिक स्रोतों से आपके उपयोगकर्ता फ़ोल्डर में, बिना व्यवस्थापक अधिकारों के इंस्टॉल करती है। पहली बार लगभग 200 MB डाउनलोड होता है। आगे से XSPtune सीधे खुलेगा।
 
 लॉन्चर कुछ KB के हैं और उनमें कोई तीसरे पक्ष का सॉफ़्टवेयर नहीं है, इसलिए Python, Qt और libusb अद्यतन रहते हैं। उन पर हस्ताक्षर नहीं हैं, इसलिए सिस्टम पहली बार चेतावनी दिखाता है:
@@ -74,7 +75,9 @@ XSPtune, Xiaomi Sound Pocket (MDZ-37-DB) के लिए डेस्कटॉ�
 - **macOS:** XSPtune.app को एक बार खोलें, फिर सिस्टम सेटिंग्ज़ → गोपनीयता और सुरक्षा → **फिर भी खोलें** चुनें।
 - **Windows:** SmartScreen संदेश में **अधिक जानकारी** → **वैसे भी चलाएँ** चुनें।
 
-अनइंस्टॉल करने के लिए `uv tool uninstall xsptune` चलाएँ और लॉन्चर मिटा दें। आपके बैकअप `~/.xsptune` में बने रहेंगे।
+अनइंस्टॉल करने के लिए ऐप में **मदद → XSPtune को अनइंस्टॉल करें…** चुनें। XSPtune बंद हो जाएगा और एक टर्मिनल विंडो उसे और उसके शॉर्टकट हटा देगी
+(macOS पर XSPtune.app रद्दी में चला जाएगा)। फिर विंडो पूछेगी कि क्या आप अपने बैकअप मिटाना चाहते हैं; डिफ़ॉल्ट रूप से वे `~/.xsptune` में रखे जाते हैं।
+uv इंस्टॉल रहेगा क्योंकि दूसरे प्रोग्राम उसका इस्तेमाल कर सकते हैं। उसे हटाने का तरीका [uv के दस्तावेज़](https://docs.astral.sh/uv/getting-started/installation/#uninstallation) (अंग्रेज़ी में) में बताया गया है।
 
 <details>
 <summary>सोर्स कोड से इंस्टॉल करें</summary>

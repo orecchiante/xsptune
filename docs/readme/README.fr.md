@@ -76,7 +76,8 @@ qui manquent.
 1. Téléchargez le fichier correspondant à votre système depuis la [dernière version](https://github.com/orecchiante/xsptune/releases/latest) :
    - macOS : `XSPtune-X.Y.Z-macOS.zip`. Décompressez-le et placez **XSPtune.app** dans Applications.
    - Linux : `XSPtune-X.Y.Z-Linux.tar.gz`. Extrayez-le et exécutez `xsptune/xsptune-launcher.sh`.
-   - Windows : `XSPtune-X.Y.Z-Windows.zip`. Extrayez-le et exécutez `XSPtune\XSPtune.cmd`.
+   - Windows : `XSPtune-X.Y.Z-Windows.zip`. Extrayez-le et ouvrez `XSPtune.exe` (`XSPtune.cmd` fait la même
+     chose sous la forme d’un script simple que vous pouvez lire).
 2. Ouvrez-le. Au premier lancement, une fenêtre de terminal explique ce qui sera installé et attend que vous
    appuyiez sur Entrée. Elle installe ensuite [uv](https://docs.astral.sh/uv/) (l’installateur Python d’Astral,
    s’il est absent), Python, Qt et XSPtune depuis leurs sources officielles, dans votre dossier utilisateur et
@@ -91,8 +92,12 @@ donc à jour. Ils ne sont pas signés, le système affiche donc un avertissement
 - **Windows :** dans le message SmartScreen, choisissez **Plus d’infos** →
   **Exécuter quand même**.
 
-Pour désinstaller, exécutez `uv tool uninstall xsptune` et supprimez le lanceur. Vos sauvegardes restent dans
-`~/.xsptune`.
+Pour désinstaller XSPtune, choisissez **Aide → Désinstaller XSPtune…** dans l’application. XSPtune se ferme
+et une fenêtre de terminal supprime l’application et ses raccourcis (sur macOS, XSPtune.app est déplacée
+dans la Corbeille). Le terminal vous demande ensuite si vous souhaitez supprimer vos sauvegardes. Par défaut,
+elles sont conservées dans `~/.xsptune`. uv reste installé, car d’autres programmes peuvent l’utiliser.
+La [documentation d’uv](https://docs.astral.sh/uv/getting-started/installation/#uninstallation) (en anglais)
+explique comment le désinstaller.
 
 <details>
 <summary>Installer depuis les sources</summary>
