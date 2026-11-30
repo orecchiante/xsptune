@@ -29,5 +29,15 @@ of them to the GitHub release `vX.Y.Z`: the launchers install `xsptune[gui]` fro
 bundle no Python, Qt or libusb; on first start `install.sh` (macOS, Linux) or `XSPtune.cmd` (Windows) installs
 uv with Astral's official installer if needed and then runs `uv tool install --python 3.15`, showing every step.
 
+On Windows the zip carries two launchers that do the same: `XSPtune.cmd`, a plain script, and `XSPtune.exe`
+(`launchers/windows-launcher.c`), which has XSPtune's icon and opens no console window once XSPtune is
+installed. The `.exe` is built on Windows with MinGW-w64 by `launchers/build-windows-exe.sh` and added with
+`--windows-exe XSPtune.exe`; it downloads nothing itself and runs `XSPtune.cmd` when XSPtune is not installed.
+
+**Releases are built by GitHub Actions** (`.github/workflows/release.yml`): pushing a tag `vX.Y.Z` that matches
+`__version__` builds `XSPtune.exe` on Windows, then the wheel, the source package, the launchers and
+`SHA256SUMS` on Linux, checks them with `check_public_files.py` and publishes the release with the notes of that
+version in `CHANGELOG.md`.
+
 To try a launcher before the release exists, point it at a local wheel:
 `--source "xsptune[gui] @ file:///path/to/xsptune-X.Y.Z-py3-none-any.whl"`.

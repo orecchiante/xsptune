@@ -7,7 +7,7 @@ Writes to ``dist/``:
 
 * ``xsptune-X.Y.Z-py3-none-any.whl``: XSPtune itself, to attach to the GitHub release ``vX.Y.Z``;
 * ``XSPtune-X.Y.Z-macOS.zip`` (``XSPtune.app``), ``XSPtune-X.Y.Z-Linux.tar.gz`` and
-  ``XSPtune-X.Y.Z-Windows.zip``: launchers of a few KB that, on first start, install Python, Qt and XSPtune
+  ``XSPtune-X.Y.Z-Windows.zip`` (``XSPtune.cmd``, plus ``XSPtune.exe`` with ``--windows-exe``): launchers of a few KB that, on first start, install Python, Qt and XSPtune
   from official sources with uv (see ``packaging/launchers/``). Nothing third-party is bundled;
 * ``SHA256SUMS``.
 
@@ -77,7 +77,7 @@ def _zip(path: Path, entries: list[tuple[str, bytes, int]]) -> None:
             z.writestr(info, data, zipfile.ZIP_DEFLATED)
 
 
-def build(repo: str, out: Path, src: str | None = None) -> list[Path]:
+def build(repo: str, out: Path, src: str | None = None, windows_exe: Path | None = None) -> list[Path]:
     ver = version()
     src = src or source(repo, ver)
     out.mkdir(parents=True, exist_ok=True)
@@ -111,8 +111,14 @@ def build(repo: str, out: Path, src: str | None = None) -> list[Path]:
             t.addfile(info, io.BytesIO(data))
 
     windows = out / f"XSPtune-{ver}-Windows.zip"
-    _zip(windows, [("XSPtune/XSPtune.cmd", fill("XSPtune.cmd", ver, src, crlf=True), 0o644),
-                   ("XSPtune/xsptune.ico", ico, 0o644)])
+    entries = [("XSPtune/XSPtune.cmd", fill("XSPtune.cmd", ver, src, crlf=True), 0o644),
+               ("XSPtune/xsptune.ico", ico, 0o644)]
+    if windows_exe:                      # built on Windows from packaging/launchers/windows-launcher.c
+        data = Path(windows_exe).read_bytes()
+        if data[:2] != b"MZ":
+            raise SystemExit(f"{windows_exe} is not a Windows program")
+        entries.insert(0, ("XSPtune/XSPtune.exe", data, 0o755))
+    _zip(windows, entries)
 
     files = [wheel, mac, linux, windows]
     sums = out / "SHA256SUMS"
@@ -124,12 +130,14 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--repo", required=True, help="GitHub repository that will hold the release, OWNER/NAME")
     p.add_argument("--out", type=Path, default=ROOT / "dist")
+    p.add_argument("--windows-exe", type=Path,
+                   help="XSPtune.exe built from packaging/launchers/windows-launcher.c, added to the Windows zip")
     p.add_argument("--source", help="install from this requirement instead (tests before a release), e.g. "
                                     "'xsptune[gui] @ file:///path/to/xsptune-X.Y.Z-py3-none-any.whl'")
     args = p.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", args.repo):
         p.error("--repo must look like OWNER/NAME")
-    for f in build(args.repo, args.out, args.source):
+    for f in build(args.repo, args.out, args.source, args.windows_exe):
         print(f"{f.stat().st_size:>9}  {f}")
     return 0
 

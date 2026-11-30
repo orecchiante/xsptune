@@ -65,6 +65,19 @@ class Launchers(unittest.TestCase):
             sums = files["SHA256SUMS"].read_text()
             self.assertEqual(len(sums.splitlines()), 4)
 
+    def test_windows_exe_is_added_and_checked(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(self.build.subprocess, "run", self._fake_wheel):
+            exe = Path(tmp) / "XSPtune.exe"
+            exe.write_bytes(b"MZ" + b"\0" * 64)
+            files = {f.name: f for f in self.build.build("owner/xsptune", Path(tmp) / "out", windows_exe=exe)}
+            with zipfile.ZipFile(files[f"XSPtune-{self.build.version()}-Windows.zip"]) as z:
+                self.assertIn("XSPtune/XSPtune.exe", z.namelist())
+                self.assertIn("XSPtune/XSPtune.cmd", z.namelist())
+            exe.write_bytes(b"#!/bin/sh\n")
+            with self.assertRaises(SystemExit):
+                self.build.build("owner/xsptune", Path(tmp) / "out2", windows_exe=exe)
+
     def _fake_wheel(self, argv, check):
         out = Path(argv[argv.index("-w") + 1])
         (out / f"xsptune-{self.build.version()}-py3-none-any.whl").write_bytes(b"wheel")

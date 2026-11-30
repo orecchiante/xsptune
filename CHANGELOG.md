@@ -10,6 +10,10 @@ values. Desktop app and command line; macOS tested on the speaker, Linux and Win
   Linux and Windows plus XSPtune's wheel. On first start the launcher explains what it will do and installs uv
   (official installer), then Python 3.15, Qt and XSPtune with `uv tool install`, in a visible terminal and into
   the user's folder. `tools/build_launchers.py --repo OWNER/NAME` builds them.
+* **Windows**: the release also carries `XSPtune.exe`, a launcher with XSPtune's icon that opens no console
+  window, next to `XSPtune.cmd`. Releases are built and published by GitHub Actions when a `vX.Y.Z` tag is pushed.
+* **Uninstall** from the app (Help → Uninstall XSPtune…): removes XSPtune and what its launcher added, moves
+  XSPtune.app to the Trash on macOS, and asks whether to delete the backups (kept by default).
 * **Requirements window** (Help → Requirements…, and at start-up when something required is missing): checks
   libusb, Apple's Command Line Tools, polkit, the WinUSB driver and ffmpeg/lame, and runs the official install
   command in a visible terminal or opens the official page.

@@ -60,3 +60,24 @@ jobs:
         run: |
           python -m pip freeze --exclude xsptune > audit-requirements.txt
           python -m pip_audit -r audit-requirements.txt --strict --no-deps --disable-pip --progress-spinner off
+
+  windows-launcher:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Build XSPtune.exe
+        run: packaging/launchers/build-windows-exe.sh XSPtune.exe
+      - name: Package it with the Windows launcher
+        run: |
+          python tools/build_launchers.py --repo "$GITHUB_REPOSITORY" --out launchers --windows-exe XSPtune.exe
+          python -c "import zipfile,glob; z=zipfile.ZipFile(glob.glob('launchers/*-Windows.zip')[0]); n=z.namelist(); print(n); assert 'XSPtune/XSPtune.exe' in n and 'XSPtune/XSPtune.cmd' in n"
+          python .github/check_public_files.py launchers/*.zip launchers/*.whl

@@ -74,7 +74,8 @@ Para crear tus propios conjuntos de sonidos también hacen falta `ffmpeg` y `lam
 1. Descarga el archivo para tu sistema desde la [última versión](https://github.com/orecchiante/xsptune/releases/latest):
    - macOS: `XSPtune-X.Y.Z-macOS.zip`. Descomprímelo y mueve **XSPtune.app** a Aplicaciones.
    - Linux: `XSPtune-X.Y.Z-Linux.tar.gz`. Extráelo y ejecuta `xsptune/xsptune-launcher.sh`.
-   - Windows: `XSPtune-X.Y.Z-Windows.zip`. Extráelo y ejecuta `XSPtune\XSPtune.cmd`.
+   - Windows: `XSPtune-X.Y.Z-Windows.zip`. Extráelo y abre `XSPtune.exe` (`XSPtune.cmd` hace lo mismo como
+     un script simple que puedes leer).
 2. Ábrelo. La primera vez, una ventana de terminal explica qué va a instalar y espera a que presiones Enter.
    Luego instala [uv](https://docs.astral.sh/uv/) (el instalador de Python de Astral, si falta), Python, Qt y
    XSPtune desde sus fuentes oficiales, en tu carpeta de usuario y sin permisos de administrador. Esto descarga

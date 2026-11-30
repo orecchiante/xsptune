@@ -73,7 +73,8 @@ these and opens the official install command or page for anything missing.
 1. Download the file for your system from the [latest release](https://github.com/orecchiante/xsptune/releases/latest):
    - macOS: `XSPtune-X.Y.Z-macOS.zip`. Unzip it and move **XSPtune.app** to Applications.
    - Linux: `XSPtune-X.Y.Z-Linux.tar.gz`. Extract it and run `xsptune/xsptune-launcher.sh`.
-   - Windows: `XSPtune-X.Y.Z-Windows.zip`. Extract it and run `XSPtune\XSPtune.cmd`.
+   - Windows: `XSPtune-X.Y.Z-Windows.zip`. Extract it and open `XSPtune.exe` (`XSPtune.cmd` does the same
+     as a plain script you can read).
 2. Open it. The first time, a terminal window explains what it will install and waits for you to press Enter.
    It then installs [uv](https://docs.astral.sh/uv/) (Astral's Python installer, if it is missing), Python, Qt
    and XSPtune from their official sources, into your user folder and without administrator rights. This
