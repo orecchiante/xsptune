@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — 2026-11-29
+## 0.1.0 — 2026-11-30
 
 First public release. Customize the prompt tones (level and sound), Bluetooth name and equalizer of the Xiaomi
 Sound Pocket, with a full backup before the first change, verified sector writes and a return to the original
