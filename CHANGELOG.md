@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 — 2026-11-29
+
+First public release. Customize the prompt tones (level and sound), Bluetooth name and equalizer of the Xiaomi
+Sound Pocket, with a full backup before the first change, verified sector writes and a return to the original
+values. Desktop app and command line; macOS tested on the speaker, Linux and Windows covered by automated tests.
 
 * **Install with a few-KB launcher, nothing bundled.** Each release carries launchers for macOS (`XSPtune.app`),
   Linux and Windows plus XSPtune's wheel. On first start the launcher explains what it will do and installs uv
@@ -59,8 +63,3 @@
   choice, `--lang` overrides it for one command.
 * `operations` module shared by all front-ends; resumable writes (`in_progress` sector).
 * Test-suite with a fault-injecting fake loader.
-
-## 0.1.0 — 2026-11-23
-
-First release. Full backup through the BR28 loader; prompt-tone attenuation, Bluetooth name and EQ editing
-with offline planning; verified sector writes; restore to the original. Reference device: Xiaomi Sound Pocket.
